@@ -134,12 +134,14 @@ class MainActivity : ComponentActivity() {
 
         // Target SDK 35 draws edge-to-edge; keep the page clear of the status
         // bar / camera cutout and the gesture bar by padding the WebView.
+        // Extra top margin so content doesn't sit flush against the cutout.
+        val extraTopPx = (12 * resources.displayMetrics.density).toInt()
         ViewCompat.setOnApplyWindowInsetsListener(webView) { view, insets ->
             val bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or
                     WindowInsetsCompat.Type.displayCutout()
             )
-            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            view.setPadding(bars.left, bars.top + extraTopPx, bars.right, bars.bottom)
             WindowInsetsCompat.CONSUMED
         }
 
