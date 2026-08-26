@@ -2,4 +2,5 @@
 build/
 local.properties
 *.keystore
+!app/debug.keystore
 .kotlin/

@@ -1,15 +1,17 @@
 # Weather Terminal — Android app
 
 A native Android wrapper around the Environmental Bulletin dashboard
-(`../index.html`). The web page is the single source of truth: the build
-copies the repo-root `index.html` into the APK's assets on every build
-(`syncWebAssets` task), so the app and the web version never drift.
+(`../index.html`). The app loads the dashboard live from GitHub Pages
+(https://basdhaweio.github.io/weatherTerminal/), so pushes to `main`
+reach the installed app on the next launch/refresh with no APK update.
+The build also copies the repo-root `index.html` into the APK's assets
+(`syncWebAssets` task) as an offline fallback.
 
 ## What the native shell provides
 
-- Serves the dashboard from local assets over
-  `https://appassets.androidplatform.net` (WebViewAssetLoader), so
-  geolocation and localStorage work as on a real origin.
+- Loads the live GitHub Pages dashboard; falls back to the bundled
+  copy (served over `https://appassets.androidplatform.net` via
+  WebViewAssetLoader) when offline or if Pages is unreachable.
 - Bridges the browser geolocation prompt to Android's runtime location
   permission dialog.
 - Opens external links in the system browser; embedded iframes
@@ -32,6 +34,13 @@ cd android
 ```
 
 Install on a connected device with `adb install`.
+
+Debug builds are signed with the committed `app/debug.keystore`
+(standard well-known debug credentials, as with any Android debug
+build), so a newer APK always installs over an older one. An APK from
+before this keystore existed must be uninstalled once first. Native
+shell changes (new permissions, widgets, notifications) still require
+installing a new APK; dashboard changes do not.
 
 ## Planned native additions (hybrid roadmap)
 

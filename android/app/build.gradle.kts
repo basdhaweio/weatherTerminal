@@ -18,8 +18,20 @@ android {
         applicationId = "io.basdhaweio.weatherterminal"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
+        // CI bumps the version on every build so new APKs install over old ones.
+        versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
         versionName = "1.0"
+    }
+
+    // Committed keystore (standard well-known debug credentials) keeps the
+    // signature stable across CI runs so updates don't require an uninstall.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
     }
 
     sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/webassets"))

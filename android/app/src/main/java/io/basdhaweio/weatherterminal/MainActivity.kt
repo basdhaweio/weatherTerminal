@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.webkit.GeolocationPermissions
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -19,8 +20,15 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.webkit.WebViewAssetLoader
 
-private const val START_URL =
+// The dashboard is loaded live from GitHub Pages so pushes to the repo reach
+// the app without an APK update; the copy bundled in assets is the offline
+// fallback.
+private const val LIVE_HOST = "basdhaweio.github.io"
+private const val LIVE_URL = "https://$LIVE_HOST/weatherTerminal/"
+private const val FALLBACK_URL =
     "https://appassets.androidplatform.net/assets/index.html"
+
+private val IN_APP_HOSTS = setOf(LIVE_HOST, "appassets.androidplatform.net")
 
 class MainActivity : ComponentActivity() {
 
@@ -69,8 +77,33 @@ class MainActivity : ComponentActivity() {
                 ): Boolean {
                     if (!request.isForMainFrame) return false
                     val url = request.url
-                    if (url.host == "appassets.androidplatform.net") return false
+                    if (url.host in IN_APP_HOSTS) return false
                     return openExternally(url)
+                }
+
+                override fun onReceivedError(
+                    view: WebView,
+                    request: WebResourceRequest,
+                    error: WebResourceError
+                ) {
+                    fallBackIfLiveFailed(view, request)
+                }
+
+                override fun onReceivedHttpError(
+                    view: WebView,
+                    request: WebResourceRequest,
+                    errorResponse: WebResourceResponse
+                ) {
+                    fallBackIfLiveFailed(view, request)
+                }
+
+                private fun fallBackIfLiveFailed(
+                    view: WebView,
+                    request: WebResourceRequest
+                ) {
+                    if (request.isForMainFrame && request.url.host == LIVE_HOST) {
+                        view.loadUrl(FALLBACK_URL)
+                    }
                 }
             }
 
@@ -106,7 +139,7 @@ class MainActivity : ComponentActivity() {
         }
 
         if (savedInstanceState == null) {
-            webView.loadUrl(START_URL)
+            webView.loadUrl(LIVE_URL)
         } else {
             webView.restoreState(savedInstanceState)
         }
