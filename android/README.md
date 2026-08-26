@@ -21,8 +21,12 @@ The build also copies the repo-root `index.html` into the APK's assets
 ## Building
 
 CI builds a debug APK on every push touching `android/` or `index.html`
-(see `.github/workflows/android-build.yml`); download it from the
-workflow run's artifacts.
+(see `.github/workflows/android-build.yml`). The newest build is always
+at the rolling release URL (phone-friendly):
+
+https://github.com/basdhaweio/weatherTerminal/releases/download/debug-latest/weather-terminal.apk
+
+It is also attached to each workflow run as an artifact.
 
 Locally, with the Android SDK installed (set `ANDROID_HOME` or
 `android/local.properties`):
