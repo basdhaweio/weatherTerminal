@@ -14,6 +14,8 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.FrameLayout
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -130,24 +132,37 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        setContentView(webView)
+        // WebView ignores its own padding, so wrap it in a container and pad
+        // that instead. Target SDK 35 draws edge-to-edge; keep the page clear
+        // of the status bar / camera cutout and the gesture bar, with a
+        // generous extra top margin and floors in case insets under-report.
+        val root = FrameLayout(this).apply {
+            setBackgroundColor(Color.parseColor("#090B0F"))
+            addView(
+                webView,
+                FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.MATCH_PARENT
+                )
+            )
+        }
+        setContentView(root)
 
-        // Target SDK 35 draws edge-to-edge; keep the page clear of the status
-        // bar / camera cutout and the gesture bar by padding the WebView.
-        // Generous extra top margin so content sits comfortably below the
-        // clock, with a floor in case the device under-reports the inset.
         val density = resources.displayMetrics.density
-        val extraTopPx = (24 * density).toInt()
+        val extraTopPx = (16 * density).toInt()
         val minTopPx = (56 * density).toInt()
-        ViewCompat.setOnApplyWindowInsetsListener(webView) { view, insets ->
+        val minBottomPx = (16 * density).toInt()
+        root.setPadding(0, minTopPx, 0, minBottomPx)
+        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
             val bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or
                     WindowInsetsCompat.Type.displayCutout()
             )
             val top = maxOf(bars.top + extraTopPx, minTopPx)
-            view.setPadding(bars.left, top, bars.right, bars.bottom)
+            view.setPadding(bars.left, top, bars.right, maxOf(bars.bottom, minBottomPx))
             WindowInsetsCompat.CONSUMED
         }
+        ViewCompat.requestApplyInsets(root)
 
         onBackPressedDispatcher.addCallback(this) {
             if (webView.canGoBack()) {
@@ -159,6 +174,13 @@ class MainActivity : ComponentActivity() {
 
         if (savedInstanceState == null) {
             webView.loadUrl(LIVE_URL)
+            // Surface the running version so sideload updates are verifiable.
+            val info = packageManager.getPackageInfo(packageName, 0)
+            Toast.makeText(
+                this,
+                "Weather Terminal v${info.versionName} (build ${info.longVersionCode})",
+                Toast.LENGTH_LONG
+            ).show()
         } else {
             webView.restoreState(savedInstanceState)
         }
