@@ -20,7 +20,7 @@
   --mono:'Space Mono',monospace; --sans:'DM Sans',sans-serif;
 }
 html { font-size: 17px; }
-body { background:var(--bg); color:var(--text); font-family:var(--sans); min-height:100vh; padding-bottom:3rem; }
+body { background:var(--bg); color:var(--text); font-family:var(--sans); min-height:100vh; padding-bottom:3rem; overflow-x:hidden; }
 
 /* HEADER */
 .hdr { position:sticky; top:0; z-index:100; background:rgba(9,11,15,0.96); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:12px 22px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
@@ -244,6 +244,16 @@ body { background:var(--bg); color:var(--text); font-family:var(--sans); min-hei
   .model-val { font-family:var(--mono); font-size:20px; font-weight:700; color:#fff; }
   .model-sub { font-size:11px; color:var(--muted2); margin-top:3px; }
 
+  /* SCALE TABS */
+  .scale-tabs { display:flex; gap:4px; width:100%; overflow-x:auto; scrollbar-width:none; }
+  .scale-tabs::-webkit-scrollbar { display:none; }
+  .scale-tab { display:flex; align-items:center; gap:7px; background:none; border:1px solid transparent; border-radius:5px; color:var(--muted2); font-family:var(--mono); font-size:11px; letter-spacing:0.12em; text-transform:uppercase; padding:7px 14px; cursor:pointer; transition:all 0.2s; white-space:nowrap; }
+  .scale-tab:hover { color:var(--text); }
+  .scale-tab.active { background:var(--gold-dim); border-color:rgba(200,151,74,0.3); color:var(--gold); }
+  .st-ico { font-size:14px; line-height:1; }
+  .scale-pane { display:none; }
+  .scale-pane.active { display:flex; flex-direction:column; gap:18px; }
+
   @media (max-width:1100px) {
   .hero-row { grid-template-columns:1fr 1fr; }
   .thermal-row, .regional-row, .space-row { grid-template-columns:1fr; }
@@ -251,6 +261,18 @@ body { background:var(--bg); color:var(--text); font-family:var(--sans); min-hei
 @media (max-width:700px) {
   .hero-row { grid-template-columns:1fr; }
   .fc-row { grid-template-columns:repeat(4,1fr); }
+  .two-col { grid-template-columns:1fr !important; }
+  #events-grid { grid-template-columns:1fr !important; }
+  .quad-kpi { grid-template-columns:1fr 1fr !important; }
+  .main { padding:14px 12px; }
+  /* backdrop-filter would make .hdr the containing block for the
+     fixed-position tab bar inside it — drop it on mobile */
+  .hdr { padding:10px 12px; backdrop-filter:none; }
+  /* Tabs become a fixed bottom nav on phones */
+  .scale-tabs { position:fixed; bottom:0; left:0; right:0; z-index:300; background:rgba(9,11,15,0.97); backdrop-filter:blur(8px); border-top:1px solid var(--border2); padding:7px 6px calc(7px + env(safe-area-inset-bottom)); justify-content:space-around; gap:2px; }
+  .scale-tab { flex-direction:column; gap:3px; padding:5px 8px; font-size:9px; flex:1; }
+  .st-ico { font-size:17px; }
+  body { padding-bottom:84px; }
 }
 </style>
 </head>
@@ -264,6 +286,7 @@ body { background:var(--bg); color:var(--text); font-family:var(--sans); min-hei
       <input class="hdr-input" id="inp-lat" type="number" step="0.0001" placeholder="Latitude" aria-label="Latitude">
       <input class="hdr-input" id="inp-lng" type="number" step="0.0001" placeholder="Longitude" aria-label="Longitude">
       <button class="hdr-btn" id="btn-go">Go →</button>
+      <button class="hdr-btn" id="btn-locate" title="Use my current location">📍 Locate</button>
     </div>
     <span class="hdr-name" id="loc-name"></span>
   </div>
@@ -275,10 +298,18 @@ body { background:var(--bg); color:var(--text); font-family:var(--sans); min-hei
       <span id="last-updated">Loading…</span>
     </div>
   </div>
+  <nav class="scale-tabs" id="scale-tabs">
+    <button class="scale-tab active" data-scale="local"><span class="st-ico">⌂</span><span>Local</span></button>
+    <button class="scale-tab" data-scale="regional"><span class="st-ico">🗺</span><span>Regional</span></button>
+    <button class="scale-tab" data-scale="events"><span class="st-ico">🌍</span><span>Events</span></button>
+    <button class="scale-tab" data-scale="space"><span class="st-ico">☀</span><span>Space</span></button>
+    <button class="scale-tab" data-scale="sky"><span class="st-ico">✦</span><span>Sky</span></button>
+  </nav>
 </header>
 
 <main class="main">
 
+  <section class="scale-pane active" id="pane-local">
   <div class="sec-label">Scale 01 — Hyperlocal Conditions</div>
   <div class="hero-row">
 
@@ -476,8 +507,23 @@ body { background:var(--bg); color:var(--text); font-family:var(--sans); min-hei
     <div class="fc-row" id="fc-row"><div class="fc-day"><div class="fc-dow">--</div></div></div>
   </div>
 
+  <!-- FOLK FORECAST -->
+  <div class="card">
+    <div style="font-family:var(--mono);font-size:10px;letter-spacing:0.2em;color:var(--green);text-transform:uppercase;margin-bottom:12px">Folk / Empirical Forecast</div>
+    <div style="font-size:14px;line-height:1.85;color:var(--text);font-style:italic" id="farmers-text"><span class="loading">Reading the signs</span></div>
+    <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
+      <div class="quad-kpi" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+        <div class="kpi-box"><div class="kpi-l">Pressure Signal</div><div style="font-family:var(--mono);font-size:14px;font-weight:700;margin-top:4px" id="folk-pres-sig">--</div></div>
+        <div class="kpi-box"><div class="kpi-l">Wind Signal</div><div style="font-family:var(--mono);font-size:14px;font-weight:700;margin-top:4px" id="folk-wind-sig">--</div></div>
+        <div class="kpi-box"><div class="kpi-l">Humidity Signal</div><div style="font-family:var(--mono);font-size:14px;font-weight:700;margin-top:4px" id="folk-hum-sig">--</div></div>
+        <div class="kpi-box"><div class="kpi-l">Moon Signal</div><div style="font-family:var(--mono);font-size:14px;font-weight:700;margin-top:4px" id="folk-moon-sig">--</div></div>
+      </div>
+    </div>
+    <div style="margin-top:10px;font-family:var(--mono);font-size:9px;color:var(--muted);font-style:italic">Pressure · wind direction · dew spread · lunar phase heuristics</div>
+  </div>
+  </section>
 
-
+  <section class="scale-pane" id="pane-regional">
   <div class="sec-label">Scale 02 — Regional Patterns</div>
   <!-- WEATHER MAP COMPOSITE -->
   <div class="card" style="padding:0;overflow:hidden;border-radius:8px">
@@ -572,6 +618,9 @@ body { background:var(--bg); color:var(--text); font-family:var(--sans); min-hei
     </div>
   </div>
 
+  </section>
+
+  <section class="scale-pane" id="pane-events">
   <div class="sec-label">Scale 03 — Extreme &amp; Synoptic Patterns</div>
 
   <!-- EXTREME EVENTS MAP -->
@@ -601,21 +650,9 @@ body { background:var(--bg); color:var(--text); font-family:var(--sans); min-hei
     </div>
   </div>
 
-  <!-- FOLK FORECAST -->
-  <div class="card">
-    <div style="font-family:var(--mono);font-size:10px;letter-spacing:0.2em;color:var(--green);text-transform:uppercase;margin-bottom:12px">Folk / Empirical Forecast</div>
-    <div style="font-size:14px;line-height:1.85;color:var(--text);font-style:italic" id="farmers-text"><span class="loading">Reading the signs</span></div>
-    <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
-        <div class="kpi-box"><div class="kpi-l">Pressure Signal</div><div style="font-family:var(--mono);font-size:14px;font-weight:700;margin-top:4px" id="folk-pres-sig">--</div></div>
-        <div class="kpi-box"><div class="kpi-l">Wind Signal</div><div style="font-family:var(--mono);font-size:14px;font-weight:700;margin-top:4px" id="folk-wind-sig">--</div></div>
-        <div class="kpi-box"><div class="kpi-l">Humidity Signal</div><div style="font-family:var(--mono);font-size:14px;font-weight:700;margin-top:4px" id="folk-hum-sig">--</div></div>
-        <div class="kpi-box"><div class="kpi-l">Moon Signal</div><div style="font-family:var(--mono);font-size:14px;font-weight:700;margin-top:4px" id="folk-moon-sig">--</div></div>
-      </div>
-    </div>
-    <div style="margin-top:10px;font-family:var(--mono);font-size:9px;color:var(--muted);font-style:italic">Pressure · wind direction · dew spread · lunar phase heuristics</div>
-  </div>
+  </section>
 
+  <section class="scale-pane" id="pane-space">
   <div class="sec-label">Scale 04 — Space Weather</div>
   <div class="space-row">
 
@@ -691,7 +728,7 @@ body { background:var(--bg); color:var(--text); font-family:var(--sans); min-hei
   </div><!-- /space-row -->
 
   <!-- SUNSPOT + SOLAR REGIONS (2-col) -->
-  <div style="display:grid;grid-template-columns:1fr 2fr;gap:14px">
+  <div class="two-col" style="display:grid;grid-template-columns:1fr 2fr;gap:14px">
     <div class="card">
       <div class="card-lbl">Sunspot Activity</div>
       <div class="ssn-lbl">Daily Sunspot Number</div>
@@ -724,8 +761,18 @@ body { background:var(--bg); color:var(--text); font-family:var(--sans); min-hei
     <div class="chart-wrap" style="height:200px"><canvas id="solar-cycle-chart"></canvas></div>
   </div>
 
+  <div class="card">
+    <div class="card-lbl">3-Day Geomagnetic Forecast</div>
+    <div class="chart-wrap" style="height:120px"><canvas id="geo-forecast-chart"></canvas></div>
+    <div id="geo-forecast-text" style="margin-top:10px;font-size:12px;color:var(--muted2);line-height:1.6"></div>
+  </div>
+  </section>
+
+  <section class="scale-pane" id="pane-sky">
+  <div class="sec-label">Scale 05 — Sky &amp; Celestial</div>
+
   <!-- NEO ASTEROIDS + ISS (2-col) -->
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+  <div class="two-col" style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
     <div class="card">
       <div class="card-lbl">Near-Earth Objects — Next 7 Days</div>
       <div id="neo-panel"><div class="loading">Loading asteroid data</div></div>
@@ -747,18 +794,11 @@ body { background:var(--bg); color:var(--text); font-family:var(--sans); min-hei
     </div>
   </div>
 
-  <!-- GEO FORECAST + FIREBALLS (2-col) -->
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
-    <div class="card">
-      <div class="card-lbl">3-Day Geomagnetic Forecast</div>
-      <div class="chart-wrap" style="height:120px"><canvas id="geo-forecast-chart"></canvas></div>
-      <div id="geo-forecast-text" style="margin-top:10px;font-size:12px;color:var(--muted2);line-height:1.6"></div>
-    </div>
-    <div class="card">
-      <div class="card-lbl">Recent Fireballs (NASA CNEOS)</div>
-      <div id="fireball-panel"><div class="loading">Loading fireball data</div></div>
-      <div style="margin-top:8px;font-family:var(--mono);font-size:9px;color:var(--muted)">Bolide events detected by US Government sensors</div>
-    </div>
+  <!-- FIREBALLS -->
+  <div class="card">
+    <div class="card-lbl">Recent Fireballs (NASA CNEOS)</div>
+    <div id="fireball-panel"><div class="loading">Loading fireball data</div></div>
+    <div style="margin-top:8px;font-family:var(--mono);font-size:9px;color:var(--muted)">Bolide events detected by US Government sensors</div>
   </div>
 
 
@@ -786,7 +826,7 @@ body { background:var(--bg); color:var(--text); font-family:var(--sans); min-hei
         <tbody id="planet-pos-tbody"></tbody>
       </table>
     </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+    <div class="two-col" style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
       <div>
         <div style="font-family:var(--mono);font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:var(--red);margin-bottom:8px">Currently Retrograde</div>
         <div id="planet-retro-current"><div class="loading">Computing</div></div>
@@ -817,6 +857,7 @@ body { background:var(--bg); color:var(--text); font-family:var(--sans); min-hei
     <div style="font-family:var(--mono);font-size:10px;letter-spacing:0.2em;color:var(--ember);text-transform:uppercase;margin-bottom:14px">Stellar Events Calendar 2026–2027</div>
     <div id="stellar-events-panel"><div class="loading">Loading</div></div>
   </div>
+  </section>
 
 </main>
 
@@ -847,7 +888,7 @@ const MAP = {
 // PERSISTENCE
 const DEFAULTS = { lat: 27.7676, lng: -82.6403 };
 function loadPrefs() { try { const s = localStorage.getItem('wx_prefs'); if(s) return JSON.parse(s); } catch(e){} return {}; }
-function savePrefs() { try { localStorage.setItem('wx_prefs', JSON.stringify({lat:STATE.lat,lng:STATE.lng,useFahrenheit:STATE.useFahrenheit})); } catch(e){} }
+function savePrefs() { try { localStorage.setItem('wx_prefs', JSON.stringify({lat:STATE.lat,lng:STATE.lng,useFahrenheit:STATE.useFahrenheit,tab:STATE.tab})); } catch(e){} }
 
 const saved = loadPrefs();
 const STATE = {
@@ -2989,11 +3030,49 @@ $('btn-unit').addEventListener('click', ()=>{
 });
 $('btn-refresh').addEventListener('click', loadAll);
 
+// SCALE TABS
+const SCALE_TABS=['local','regional','events','space','sky'];
+function setScaleTab(t){
+  if(!SCALE_TABS.includes(t)) t='local';
+  document.querySelectorAll('.scale-tab').forEach(b=>b.classList.toggle('active',b.dataset.scale===t));
+  document.querySelectorAll('.scale-pane').forEach(p=>p.classList.toggle('active',p.id==='pane-'+t));
+  STATE.tab=t; savePrefs();
+  // Leaflet maps and charts initialized while hidden need a size recompute once visible
+  setTimeout(()=>{
+    try{ if(MAP.leaflet) MAP.leaflet.invalidateSize(); }catch(e){}
+    try{ if(MAP.eventsMap) MAP.eventsMap.invalidateSize(); }catch(e){}
+    try{ if(issMap) issMap.invalidateSize(); }catch(e){}
+    window.dispatchEvent(new Event('resize'));
+  },80);
+  window.scrollTo({top:0});
+}
+document.querySelectorAll('.scale-tab').forEach(b=>b.addEventListener('click',()=>setScaleTab(b.dataset.scale)));
+
+// GEOLOCATION
+function useMyLocation(interactive){
+  if(!('geolocation' in navigator)){ if(interactive) alert('Geolocation is not available on this device'); return; }
+  const btn=$('btn-locate'); if(btn) btn.textContent='📍 …';
+  navigator.geolocation.getCurrentPosition(pos=>{
+    if(btn) btn.textContent='📍 Locate';
+    STATE.lat=+pos.coords.latitude.toFixed(4);
+    STATE.lng=+pos.coords.longitude.toFixed(4);
+    $('inp-lat').value=STATE.lat; $('inp-lng').value=STATE.lng;
+    savePrefs(); loadAll();
+  }, err=>{
+    if(btn) btn.textContent='📍 Locate';
+    if(interactive) alert('Could not get location: '+err.message);
+  }, {enableHighAccuracy:false, timeout:12000, maximumAge:600000});
+}
+$('btn-locate').addEventListener('click', ()=>useMyLocation(true));
+
 if(STATE.useFahrenheit) $('btn-unit').classList.add('on');
+setScaleTab(saved.tab ?? 'local');
 loadAll();
 startAutoRefresh();
 initMaps();
 startISSTracking();
+// First visit with no saved location: offer the device's position automatically
+if(saved.lat===undefined && saved.lng===undefined) useMyLocation(false);
 </script>
 </body>
 </html>

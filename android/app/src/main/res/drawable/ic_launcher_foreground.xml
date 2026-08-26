@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Terminal prompt chevron -->
+    <path
+        android:fillColor="#C8974A"
+        android:pathData="M36,38 L52,54 L36,70 L36,62 L44,54 L36,46 Z" />
+    <!-- Cursor underscore -->
+    <path
+        android:fillColor="#4FC3F7"
+        android:pathData="M56,64 L74,64 L74,70 L56,70 Z" />
+</vector>
