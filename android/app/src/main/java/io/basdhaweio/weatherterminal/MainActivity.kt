@@ -18,6 +18,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewAssetLoader
 
 // The dashboard is loaded live from GitHub Pages so pushes to the repo reach
@@ -129,6 +131,17 @@ class MainActivity : ComponentActivity() {
         }
 
         setContentView(webView)
+
+        // Target SDK 35 draws edge-to-edge; keep the page clear of the status
+        // bar / camera cutout and the gesture bar by padding the WebView.
+        ViewCompat.setOnApplyWindowInsetsListener(webView) { view, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or
+                    WindowInsetsCompat.Type.displayCutout()
+            )
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            WindowInsetsCompat.CONSUMED
+        }
 
         onBackPressedDispatcher.addCallback(this) {
             if (webView.canGoBack()) {
