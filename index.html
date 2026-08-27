@@ -220,24 +220,8 @@ body { background:var(--bg); color:var(--text); font-family:var(--sans); min-hei
   .fb-row:last-child { border-bottom:none; }
 
   /* MAP PANEL */
-  .map-tabs { display:flex; gap:0; border-bottom:1px solid var(--border); background:var(--bg3); flex-wrap:wrap; }
-  .map-tab-btn { background:none; border:none; border-bottom:2px solid transparent; color:var(--muted2); font-family:var(--mono); font-size:11px; letter-spacing:0.1em; text-transform:uppercase; padding:10px 18px; cursor:pointer; transition:all 0.2s; white-space:nowrap; }
-  .map-tab-btn:hover { color:var(--text); }
-  .map-tab-btn.active { color:var(--gold); border-bottom-color:var(--gold); }
-  .map-pane { display:none; }
-  .map-pane.active { display:block; }
-  .overlay-bar { display:flex; gap:6px; padding:10px 14px; background:var(--bg3); border-bottom:1px solid var(--border); flex-wrap:wrap; align-items:center; }
-  .ov-btn { background:var(--bg2); border:1px solid var(--border2); color:var(--muted2); font-family:var(--mono); font-size:9px; letter-spacing:0.1em; text-transform:uppercase; padding:5px 10px; border-radius:4px; cursor:pointer; transition:all 0.15s; white-space:nowrap; }
-  .ov-btn:hover { border-color:var(--gold); color:var(--gold); }
-  .ov-btn.active { background:var(--gold-dim); border-color:var(--gold); color:var(--gold); }
-  .ov-sep { width:1px; height:18px; background:var(--border); margin:0 4px; }
   .map-frame { width:100%; height:520px; border:none; display:block; }
-  #radar-map { height:520px; background:var(--bg3); }
   .leaflet-container { background:#0F1318 !important; }
-  .radar-controls { position:absolute; bottom:14px; left:50%; transform:translateX(-50%); z-index:500; display:flex; gap:8px; align-items:center; background:rgba(9,11,15,0.85); backdrop-filter:blur(4px); padding:7px 12px; border-radius:6px; border:1px solid var(--border2); }
-  .radar-ctrl-btn { background:var(--bg3); border:1px solid var(--border2); color:var(--muted2); font-family:var(--mono); font-size:11px; padding:4px 10px; border-radius:4px; cursor:pointer; transition:all 0.15s; }
-  .radar-ctrl-btn:hover { color:var(--gold); border-color:var(--gold); }
-  .radar-time { font-family:var(--mono); font-size:11px; color:var(--muted2); min-width:100px; text-align:center; }
   .model-compare { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; padding:14px; background:var(--bg3); border-top:1px solid var(--border); }
   .model-card { background:var(--bg2); border:1px solid var(--border); border-radius:6px; padding:12px; }
   .model-name { font-family:var(--mono); font-size:9px; letter-spacing:0.15em; color:var(--muted2); text-transform:uppercase; margin-bottom:8px; }
@@ -528,40 +512,13 @@ body { background:var(--bg); color:var(--text); font-family:var(--sans); min-hei
   <!-- WEATHER MAP COMPOSITE -->
   <div class="card" style="padding:0;overflow:hidden;border-radius:8px">
     <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--bg3);border-bottom:1px solid var(--border)">
-      <div style="font-family:var(--mono);font-size:10px;letter-spacing:0.2em;color:var(--muted2);text-transform:uppercase">Weather Map Composite</div>
+      <div style="font-family:var(--mono);font-size:10px;letter-spacing:0.2em;color:var(--muted2);text-transform:uppercase">Weather Map — Ventusky</div>
       <div style="font-family:var(--mono);font-size:10px;color:var(--muted2)" id="map-updated">--</div>
     </div>
 
-    <!-- Tabs -->
-    <div class="map-tabs">
-      <button class="map-tab-btn active" data-tab="radar">📡 Radar</button>
-      <button class="map-tab-btn" data-tab="synoptic">🗺 Synoptic</button>
-      <button class="map-tab-btn" data-tab="marine">⚓ Marine</button>
-      <button class="map-tab-btn" data-tab="satellite">🛰 Satellite</button>
-      <div style="flex:1"></div>
-      <div style="display:flex;align-items:center;gap:8px;padding:0 14px">
-        <span id="model-compare-badge" style="display:none;font-family:var(--mono);font-size:9px;color:var(--green);letter-spacing:0.1em">WINDY API ✓</span>
-      </div>
-    </div>
-
-    <!-- RADAR TAB -->
-    <div class="map-pane active" id="pane-radar">
-      <div style="position:relative">
-        <div id="radar-map"></div>
-        <div class="radar-controls">
-          <button class="radar-ctrl-btn" id="radar-prev">◀</button>
-          <div class="radar-time" id="radar-time-lbl">Loading…</div>
-          <button class="radar-ctrl-btn" id="radar-next">▶</button>
-          <button class="radar-ctrl-btn" id="radar-play">▶▶ Play</button>
-          <span style="font-family:var(--mono);font-size:9px;color:var(--muted2)">RainViewer</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- SYNOPTIC TAB -->
-    <div class="map-pane" id="pane-synoptic">
-      <iframe id="ventusky-marine-frame" class="map-frame" src="about:blank" loading="lazy" title="Ventusky marine map"></iframe>
-      <div id="predictwind-slot" style="padding:14px;background:var(--bg3);border-top:1px solid var(--border)">
+    <!-- Single Ventusky map — layer selection lives in Ventusky's own UI -->
+    <iframe id="ventusky-frame" class="map-frame" src="about:blank" title="Ventusky weather map"></iframe>
+    <div id="predictwind-slot" style="padding:14px;background:var(--bg3);border-top:1px solid var(--border)">
         <div style="font-family:var(--mono);font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--ember);margin-bottom:8px">PredictWind</div>
         <div id="predictwind-frame-wrap">
           <!-- If CONFIG.predictwindEmbedUrl is set, iframe loads here -->
@@ -578,13 +535,6 @@ body { background:var(--bg); color:var(--text); font-family:var(--sans); min-hei
           </div>
         </div>
       </div>
-    </div>
-
-    <!-- SATELLITE TAB -->
-    <div class="map-pane" id="pane-satellite">
-      <iframe id="ventusky-sat-frame" class="map-frame" src="about:blank" loading="lazy" title="Ventusky satellite"></iframe>
-    </div>
-
     <!-- MODEL COMPARISON STRIP (shows when Windy API key configured) -->
     <div id="model-compare" style="display:none">
       <div style="padding:10px 14px 4px;font-family:var(--mono);font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted2);border-top:1px solid var(--border)">Model Comparison — Surface Wind & Pressure at <span id="mc-location">your location</span></div>
@@ -879,10 +829,9 @@ const CONFIG = {
 
 // MAP STATE
 const MAP = {
-  leaflet:null, radarFrames:[], radarLayers:[], radarIdx:0,
-  radarPlaying:false, radarTimer:null,
-  windyOverlay:'pressure', windyLevel:'surface', windyModel:'gfs',
-  vtkLayer:'waves', vtkSatLayer:'clouds-surface',
+  eventsMap:null,
+  vtkLayer:'radar',   // initial Ventusky layer; users switch layers in Ventusky's own UI
+  vtkAt:'',           // "lat,lng" the frame was last loaded for
 };
 
 // PERSISTENCE
@@ -2157,151 +2106,29 @@ function dewSpreadComfort(spread_C) {
 
 
 // ═══════════════════════════════════════════════════
-// MAP ENGINE — Leaflet radar, Windy, Ventusky, PredictWind
+// MAP ENGINE — Ventusky, PredictWind
 // ═══════════════════════════════════════════════════
-
-function windyUrl(overlay, level, model, lat, lng) {
-  return `https://embed.windy.com/embed2.html?lat=${lat}&lon=${lng}&zoom=6`
-    +`&level=${encodeURIComponent(level)}&overlay=${overlay}&product=${model}`
-    +`&menu=&message=true&marker=true&calendar=now&pressure=true`
-    +`&type=map&location=coordinates&metricWind=kt&metricTemp=%C2%B0F&radarRange=-1`;
-}
 
 function ventskyUrl(layer, lat, lng, zoom=6) {
   return `https://embed.ventusky.com/?p=${lat};${lng};${zoom}&l=${layer}&w=soft&pin=${lat};${lng};dot;You`;
 }
 
-function updateWindyFrame() {
-  const f=document.getElementById('windy-frame');
-  if(f) f.src=windyUrl(MAP.windyOverlay,MAP.windyLevel,MAP.windyModel,STATE.lat,STATE.lng);
-}
-function updateVentuskyMarine() {
-  const f=document.getElementById('ventusky-marine-frame');
-  if(f) f.src=ventskyUrl(MAP.vtkLayer,STATE.lat,STATE.lng);
-}
-function updateVentuskySat() {
-  const f=document.getElementById('ventusky-sat-frame');
-  if(f) f.src=ventskyUrl(MAP.vtkSatLayer,STATE.lat,STATE.lng,5);
+// Only reload the frame when coordinates change, so a periodic refresh
+// doesn't wipe out the layer the user picked inside Ventusky's UI.
+function updateVentusky() {
+  const f=document.getElementById('ventusky-frame');
+  if(!f) return;
+  const key=STATE.lat+','+STATE.lng;
+  if(MAP.vtkAt===key) return;
+  MAP.vtkAt=key;
+  f.src=ventskyUrl(MAP.vtkLayer,STATE.lat,STATE.lng);
+  const u=document.getElementById('map-updated');
+  if(u) u.textContent='Ventusky · '+new Date().toLocaleTimeString();
 }
 function updatePredictWindSlot() {
   const wrap=document.getElementById('predictwind-frame-wrap');
   if(!wrap||!CONFIG.predictwindEmbedUrl) return;
   wrap.innerHTML=`<iframe src="${CONFIG.predictwindEmbedUrl}" class="map-frame" style="height:280px" loading="lazy" title="PredictWind"></iframe>`;
-}
-
-function initWindyControls() {
-  document.querySelectorAll('[data-windy-overlay]').forEach(btn=>btn.addEventListener('click',()=>{
-    document.querySelectorAll('[data-windy-overlay]').forEach(b=>b.classList.remove('active'));
-    btn.classList.add('active'); MAP.windyOverlay=btn.dataset.windyOverlay; updateWindyFrame();
-  }));
-  document.querySelectorAll('[data-windy-level]').forEach(btn=>btn.addEventListener('click',()=>{
-    document.querySelectorAll('[data-windy-level]').forEach(b=>b.classList.remove('active'));
-    btn.classList.add('active'); MAP.windyLevel=btn.dataset.windyLevel; updateWindyFrame();
-  }));
-  document.querySelectorAll('[data-windy-model]').forEach(btn=>btn.addEventListener('click',()=>{
-    document.querySelectorAll('[data-windy-model]').forEach(b=>b.classList.remove('active'));
-    btn.classList.add('active'); MAP.windyModel=btn.dataset.windyModel; updateWindyFrame();
-  }));
-  document.querySelectorAll('[data-vtk-layer]').forEach(btn=>btn.addEventListener('click',()=>{
-    document.querySelectorAll('[data-vtk-layer]').forEach(b=>b.classList.remove('active'));
-    btn.classList.add('active'); MAP.vtkLayer=btn.dataset.vtkLayer; updateVentuskyMarine();
-  }));
-  document.querySelectorAll('[data-vtk-sat-layer]').forEach(btn=>btn.addEventListener('click',()=>{
-    document.querySelectorAll('[data-vtk-sat-layer]').forEach(b=>b.classList.remove('active'));
-    btn.classList.add('active'); MAP.vtkSatLayer=btn.dataset.vtkSatLayer; updateVentuskySat();
-  }));
-}
-
-function initMapTabs() {
-  document.querySelectorAll('.map-tab-btn').forEach(btn=>btn.addEventListener('click',()=>{
-    document.querySelectorAll('.map-tab-btn').forEach(b=>b.classList.remove('active'));
-    document.querySelectorAll('.map-pane').forEach(p=>p.classList.remove('active'));
-    btn.classList.add('active');
-    const pane=document.getElementById('pane-'+btn.dataset.tab);
-    if(pane) pane.classList.add('active');
-    if(btn.dataset.tab==='radar'){
-      if(!MAP.leaflet) initRadarMap(); else MAP.leaflet.invalidateSize();
-    }
-    if(btn.dataset.tab==='synoptic'){
-      const f=document.getElementById('windy-frame');
-      if(f&&f.src==='about:blank') updateWindyFrame();
-    }
-    if(btn.dataset.tab==='marine'){
-      const f=document.getElementById('ventusky-marine-frame');
-      if(f&&f.src==='about:blank') updateVentuskyMarine();
-    }
-    if(btn.dataset.tab==='satellite'){
-      const f=document.getElementById('ventusky-sat-frame');
-      if(f&&f.src==='about:blank') updateVentuskySat();
-    }
-  }));
-}
-
-function initRadarMap() {
-  if(MAP.leaflet||!window.L) return;
-  MAP.leaflet=L.map('radar-map',{zoomControl:true}).setView([STATE.lat,STATE.lng],7);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{
-    attribution:'© <a href="https://openstreetmap.org">OSM</a> © <a href="https://carto.com">CARTO</a>',
-    subdomains:'abcd', maxZoom:19
-  }).addTo(MAP.leaflet);
-  L.circleMarker([STATE.lat,STATE.lng],{
-    radius:8, color:'#FF6B35', fillColor:'#FF6B35', fillOpacity:0.9, weight:2
-  }).addTo(MAP.leaflet).bindPopup(`<b style="font-family:monospace;font-size:12px">${STATE.lat.toFixed(4)}, ${STATE.lng.toFixed(4)}</b>`);
-  loadRainViewer();
-}
-
-async function loadRainViewer() {
-  try {
-    const data=await fetchJSON('https://api.rainviewer.com/public/weather-maps.json');
-    const host=data.host;
-    MAP.radarFrames=[...(data.radar.past||[]),...(data.radar.nowcast||[])];
-    MAP.radarLayers=[];
-    MAP.radarIdx=Math.max(0,MAP.radarFrames.length-1);
-    // Cleanup old layers
-    MAP.radarLayers.forEach(l=>MAP.leaflet.removeLayer(l));
-    MAP.radarFrames.forEach((frame,i)=>{
-      const layer=L.tileLayer(host+frame.path+'/512/{z}/{x}/{y}/4/1_1.png',{
-        tileSize:512, zoomOffset:-1, opacity:i===MAP.radarIdx?0.65:0, zIndex:3
-      });
-      layer.addTo(MAP.leaflet);
-      MAP.radarLayers.push(layer);
-    });
-    updateRadarDisplay();
-    const u=document.getElementById('map-updated');
-    if(u) u.textContent='RainViewer · '+new Date().toLocaleTimeString();
-  } catch(e){ console.error('RainViewer:',e); }
-}
-
-function setRadarFrame(idx) {
-  if(!MAP.radarFrames.length) return;
-  MAP.radarIdx=(idx+MAP.radarFrames.length)%MAP.radarFrames.length;
-  MAP.radarLayers.forEach((l,i)=>l.setOpacity(i===MAP.radarIdx?0.65:0));
-  updateRadarDisplay();
-}
-function updateRadarDisplay() {
-  const frame=MAP.radarFrames[MAP.radarIdx]; if(!frame) return;
-  const lbl=document.getElementById('radar-time-lbl');
-  if(lbl){
-    const t=new Date(frame.time*1000);
-    const isForecast=MAP.radarIdx>=(MAP.radarFrames.length-2)&&MAP.radarFrames.length>3;
-    lbl.textContent=t.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:true})+(isForecast?' (nowcast)':'');
-    lbl.style.color=isForecast?'var(--gold)':'var(--muted2)';
-  }
-}
-function stopRadarPlay(){
-  MAP.radarPlaying=false; if(MAP.radarTimer)clearInterval(MAP.radarTimer);
-  const p=document.getElementById('radar-play'); if(p)p.textContent='▶▶ Play';
-}
-function initRadarControls(){
-  const prev=document.getElementById('radar-prev');
-  const next=document.getElementById('radar-next');
-  const play=document.getElementById('radar-play');
-  if(prev)prev.addEventListener('click',()=>{stopRadarPlay();setRadarFrame(MAP.radarIdx-1);});
-  if(next)next.addEventListener('click',()=>{stopRadarPlay();setRadarFrame(MAP.radarIdx+1);});
-  if(play)play.addEventListener('click',()=>{
-    if(MAP.radarPlaying){stopRadarPlay();}
-    else{MAP.radarPlaying=true;play.textContent='⏸ Pause';MAP.radarTimer=setInterval(()=>setRadarFrame(MAP.radarIdx+1),700);}
-  });
 }
 
 async function fetchWindyModels() {
@@ -2355,11 +2182,8 @@ async function fetchWindyModels() {
 }
 
 function initMaps() {
-  initMapTabs();
-  initWindyControls();
-  initRadarControls();
   updatePredictWindSlot();
-  initRadarMap();
+  updateVentusky();
   // Init events map synchronously so Leaflet gets proper dimensions at load time
   setTimeout(initEventsMap, 100);
   if(CONFIG.windyApiKey) fetchWindyModels();
@@ -2999,8 +2823,8 @@ async function loadAll() {
 
   STATE.lastFetch=new Date();
   if(dot) dot.className='live-dot';
-  // Re-center leaflet map if coords changed
-  if(MAP.leaflet){ MAP.leaflet.setView([STATE.lat,STATE.lng],7); }
+  // Re-center the Ventusky frame if coords changed (no-op otherwise)
+  updateVentusky();
   if(upd) upd.textContent='Updated '+STATE.lastFetch.toLocaleTimeString();
   set('footer-coords', `${STATE.lat.toFixed(4)}°N  ${STATE.lng.toFixed(4)}°E`);
   set('loc-name', `${STATE.lat.toFixed(4)}, ${STATE.lng.toFixed(4)}`);
@@ -3039,7 +2863,6 @@ function setScaleTab(t){
   STATE.tab=t; savePrefs();
   // Leaflet maps and charts initialized while hidden need a size recompute once visible
   setTimeout(()=>{
-    try{ if(MAP.leaflet) MAP.leaflet.invalidateSize(); }catch(e){}
     try{ if(MAP.eventsMap) MAP.eventsMap.invalidateSize(); }catch(e){}
     try{ if(issMap) issMap.invalidateSize(); }catch(e){}
     window.dispatchEvent(new Event('resize'));
