@@ -1,4 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Weather Terminal</string>
+    <string name="widget_conditions_name">Current conditions</string>
+    <string name="widget_conditions_desc">Temperature, sky, today\'s high and low, and any active alert.</string>
+    <string name="widget_forecast_name">5-day forecast</string>
+    <string name="widget_forecast_desc">Current conditions with the next five days.</string>
+    <string name="widget_bulletin_name">Environmental bulletin</string>
+    <string name="widget_bulletin_desc">Weather, wind, next tide, geomagnetic activity and moon phase at a glance.</string>
+    <string name="widget_loading">Loading… tap to retry</string>
+    <string name="widget_stale">offline</string>
+    <string name="widget_no_data">—</string>
+    <string name="widget_no_tide">No tide station nearby</string>
+    <string name="widget_tide_pending">Open the app once to pick the tide station</string>
 </resources>
