@@ -1,32 +1,56 @@
 # Weather Terminal — Android app
 
-A native Android wrapper around the Environmental Bulletin dashboard
-(`../index.html`). The app loads the dashboard live from GitHub Pages
+A native Android app around the Environmental Bulletin dashboard
+(`../index.html`), with home-screen widgets. Builds from `main` load the
+dashboard live from GitHub Pages
 (https://basdhaweio.github.io/weatherTerminal/), so pushes to `main`
 reach the installed app on the next launch/refresh with no APK update.
-The build also copies the repo-root `index.html` into the APK's assets
-(`syncWebAssets` task) as an offline fallback.
+The build also copies the repo-root `index.html` and `vendor/` into the
+APK's assets (`syncWebAssets` task) as an offline fallback.
 
 ## What the native shell provides
 
-- Loads the live GitHub Pages dashboard; falls back to the bundled
-  copy (served over `https://appassets.androidplatform.net` via
-  WebViewAssetLoader) when offline or if Pages is unreachable.
+- **Home-screen widgets** (long-press the home screen → Widgets → Weather
+  Terminal):
+  - *Current conditions* (2×2) — temperature, sky, high/low, rain chance,
+    active NWS alert.
+  - *5-day forecast* (4×2) — now plus the next days.
+  - *Environmental bulletin* (4×3) — weather, wind, next tide, Kp index and
+    moon phase; the space and moon rows open those tabs.
+
+  Widgets follow the location and °F/°C choice made in the dashboard (open
+  the app once after installing). They refresh every 30 minutes through
+  WorkManager when the phone is online; tap the "↻ time" label to refresh
+  now. Data comes straight from Open-Meteo, NWS, NOAA SWPC and NOAA CO-OPS —
+  no keys, no server of ours.
+- Loads the dashboard; falls back to the bundled copy (served over
+  `https://appassets.androidplatform.net` via WebViewAssetLoader) when
+  offline or if Pages is unreachable. Charts, maps and the astronomy engine
+  are bundled too (`../vendor/`), so the offline copy is fully functional.
+- Fetches the NASA/JPL asteroid and fireball feeds and the NHC storm feed
+  natively. Those servers send no CORS header, so a plain web page cannot
+  read them; inside the app they work.
 - Bridges the browser geolocation prompt to Android's runtime location
   permission dialog.
-- Opens external links in the system browser; embedded iframes
-  (Windy, Ventusky) stay in-app.
+- Opens external links in the system browser.
 - Dark system bars and launcher icon matching the dashboard's theme.
 
 ## Building
 
-CI builds a debug APK on every push touching `android/` or `index.html`
-(see `.github/workflows/android-build.yml`). The newest build is always
-at the rolling release URL (phone-friendly):
+CI runs the widget tests and builds a debug APK on every push touching
+`android/`, `index.html` or `vendor/` (see
+`.github/workflows/android-build.yml`). The newest build is always at a
+rolling release URL (phone-friendly):
 
-https://github.com/basdhaweio/weatherTerminal/releases/download/debug-latest/weather-terminal.apk
+- `main`: https://github.com/basdhaweio/weatherTerminal/releases/download/debug-latest/weather-terminal.apk
+- any other branch: https://github.com/basdhaweio/weatherTerminal/releases/download/debug-preview/weather-terminal-preview.apk
 
-It is also attached to each workflow run as an artifact.
+Builds from `main` load the live dashboard from GitHub Pages. Builds from
+other branches (and local builds) open their own bundled copy, so a preview
+APK shows exactly the code it was built from.
+
+It is also attached to each workflow run as an artifact, along with PNG
+renders of the widgets (`widget-previews`).
 
 Locally, with the Android SDK installed (set `ANDROID_HOME` or
 `android/local.properties`):
@@ -46,7 +70,18 @@ before this keystore existed must be uninstalled once first. Native
 shell changes (new permissions, widgets, notifications) still require
 installing a new APK; dashboard changes do not.
 
-## Planned native additions (hybrid roadmap)
+## Tests
 
-- Home-screen widget with current conditions
-- Push/local notifications for NWS alerts
+```sh
+cd android
+./gradlew testDebugUnitTest
+```
+
+Robolectric tests inflate every widget layout through `RemoteViews`, check
+the parsers against responses captured from the real NOAA/NWS services, and
+write PNG renders to `app/build/widget-previews/`.
+
+## Possible next steps
+
+- Push/local notifications for new NWS alerts
+- Widget configuration screen (a different location per widget)

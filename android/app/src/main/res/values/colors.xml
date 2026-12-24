@@ -2,4 +2,9 @@
 <resources>
     <color name="terminal_bg">#090B0F</color>
     <color name="terminal_gold">#C8974A</color>
+    <color name="w_text">#D4DCE8</color>
+    <color name="w_bright">#FFFFFF</color>
+    <color name="w_muted">#8A9BB0</color>
+    <color name="w_sky">#4FC3F7</color>
+    <color name="w_ember">#FF6B35</color>
 </resources>
