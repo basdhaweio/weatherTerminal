@@ -108,8 +108,12 @@ class WidgetTest {
         assertEquals("71°", text(f, R.id.w_d5_hi))
 
         val b = Widgets.bulletin(ctx, s).apply(ctx, parent)
-        assertTrue(text(b, R.id.w_wind).startsWith("NE 9 kt, gusts 16"))
-        assertTrue(text(b, R.id.w_space).startsWith("Kp 4.7 · active"))
+        assertEquals("NE 9 kt", text(b, R.id.w_wind))
+        assertEquals("gusts 16", text(b, R.id.w_gust))
+        assertEquals("Kp 4.7", text(b, R.id.w_space))
+        assertEquals("active", text(b, R.id.w_space_sub))
+        assertEquals("20%", text(b, R.id.w_rain))
+        assertEquals("FRI", text(b, R.id.w_d2_dow))
         assertNotNull(text(b, R.id.w_tide))
         assertFalse(text(b, R.id.w_updated).isBlank())
     }

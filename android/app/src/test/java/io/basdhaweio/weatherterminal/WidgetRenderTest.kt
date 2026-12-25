@@ -56,6 +56,7 @@ class WidgetRenderTest {
         draw("conditions", Widgets.conditions(ctx, s), 170, 170)
         draw("forecast", Widgets.forecast(ctx, s), 350, 170)
         draw("bulletin", Widgets.bulletin(ctx, s), 350, 250)
+        draw("bulletin-noalert", Widgets.bulletin(ctx, s.copy(alert = null, tide = "Low 3:45 AM · -0.9 ft")), 350, 230)
         draw("conditions-small", Widgets.conditions(ctx, s.copy(alert = null)), 130, 130)
         draw("forecast-empty", Widgets.forecast(ctx, null), 350, 170)
     }

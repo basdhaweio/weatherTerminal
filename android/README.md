@@ -15,8 +15,9 @@ APK's assets (`syncWebAssets` task) as an offline fallback.
   - *Current conditions* (2×2) — temperature, sky, high/low, rain chance,
     active NWS alert.
   - *5-day forecast* (4×2) — now plus the next days.
-  - *Environmental bulletin* (4×3) — weather, wind, next tide, Kp index and
-    moon phase; the space and moon rows open those tabs.
+  - *Environmental bulletin* (4×3) — now, then four tiles with gauges (wind,
+    chance of rain, Kp index, moon), the next tide and the coming five days;
+    the space and moon tiles open those tabs.
 
   Widgets follow the location and °F/°C choice made in the dashboard (open
   the app once after installing). They refresh every 30 minutes through

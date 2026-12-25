@@ -161,6 +161,13 @@ object Widgets {
         v.setTextViewText(R.id.w_icon, Format.icon(s.code, s.isDay))
         v.setTextViewText(R.id.w_cond,
             "${Format.describe(s.code)} · feels ${Format.temp(s.feelsC, f)}")
+        days(v, s, f)
+        alertLine(v, s)
+        return v
+    }
+
+    /** The row of days (weekday, sky, high and low), shared by the forecast and the bulletin. */
+    private fun days(v: RemoteViews, s: Snapshot, f: Boolean) {
         val dow = SimpleDateFormat("EEE", Locale.US).apply { timeZone = TimeZone.getTimeZone(s.timeZone) }
         dayIds.forEachIndexed { i, ids ->
             val d = s.days.getOrNull(i)
@@ -175,11 +182,9 @@ object Widgets {
                 v.setTextViewText(ids[3], Format.temp(d.loC, f))
             }
         }
-        alertLine(v, s)
-        return v
     }
 
-    // ── Bulletin: one line per "scale" of the dashboard (4×3) ──
+    // ── Bulletin (4×3): now, four gauges (wind, rain, space weather, moon), the next tide, the coming days ──
     fun bulletin(ctx: Context, s: Snapshot?): RemoteViews {
         val v = RemoteViews(ctx.packageName, R.layout.widget_bulletin)
         v.setOnClickPendingIntent(R.id.w_root, openApp(ctx, "local"))
@@ -193,17 +198,35 @@ object Widgets {
         v.setTextViewText(R.id.w_place, s.place.ifBlank { ctx.getString(R.string.app_name) })
         v.setTextViewText(R.id.w_temp, Format.temp(s.tempC, f))
         v.setTextViewText(R.id.w_icon, Format.icon(s.code, s.isDay))
-        v.setTextViewText(R.id.w_cond, Format.describe(s.code) +
-            (t?.let { "  ·  H ${Format.temp(it.hiC, f)}  L ${Format.temp(it.loC, f)}" } ?: ""))
-        v.setTextViewText(R.id.w_wind,
-            "${Format.compass(s.windDir)} ${s.windKt.roundToInt()} kt, gusts ${s.gustKt.roundToInt()}" +
-                "  ·  ${s.humidity}% RH" + (t?.let { "  ·  💧${it.pop}%" } ?: ""))
+        v.setTextViewText(R.id.w_cond, "${Format.describe(s.code)} · feels ${Format.temp(s.feelsC, f)}")
+
+        // Wind: the bar runs to 30 kt, where a small-craft day turns into a gale
+        v.setTextViewText(R.id.w_wind, "${Format.compass(s.windDir)} ${s.windKt.roundToInt()} kt")
+        v.setTextViewText(R.id.w_gust, "gusts ${s.gustKt.roundToInt()}")
+        v.setProgressBar(R.id.w_wind_bar, 30, s.windKt.roundToInt().coerceIn(0, 30), false)
+
+        // Rain: today's chance, with the humidity under it
+        val pop = t?.pop
+        v.setTextViewText(R.id.w_rain, if (pop != null) "$pop%" else "—")
+        v.setTextViewText(R.id.w_humid, "${s.humidity}% humid")
+        v.setProgressBar(R.id.w_rain_bar, 100, (pop ?: 0).coerceIn(0, 100), false)
+
+        // Space weather: the planetary K index, 0 to 9
+        val kp = s.kp
+        v.setTextViewText(R.id.w_space, if (kp != null) "Kp ${String.format(Locale.US, "%.1f", kp)}" else "—")
+        v.setTextViewText(R.id.w_space_sub, if (kp != null) Format.kpLabel(kp) else ctx.getString(R.string.widget_no_data))
+        v.setProgressBar(R.id.w_space_bar, 90, ((kp ?: 0.0) * 10).roundToInt().coerceIn(0, 90), false)
+
+        // Moon: how much of it is lit
+        val moon = Format.moonParts(System.currentTimeMillis())
+        v.setTextViewText(R.id.w_moon_icon, moon.icon)
+        v.setTextViewText(R.id.w_moon, "${moon.illum}%")
+        v.setTextViewText(R.id.w_moon_sub, moon.name)
+        v.setProgressBar(R.id.w_moon_bar, 100, moon.illum.coerceIn(0, 100), false)
+
         v.setTextViewText(R.id.w_tide, s.tide ?: ctx.getString(
             if (place.tideStation == null) R.string.widget_no_tide else R.string.widget_tide_pending))
-        v.setTextViewText(R.id.w_space,
-            s.kp?.let { "Kp ${String.format(Locale.US, "%.1f", it)} · ${Format.kpLabel(it)}" }
-                ?: ctx.getString(R.string.widget_no_data))
-        v.setTextViewText(R.id.w_moon, Format.moon(System.currentTimeMillis()))
+        days(v, s, f)
         alertLine(v, s)
         return v
     }
