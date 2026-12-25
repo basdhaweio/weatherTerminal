@@ -919,6 +919,7 @@ body { background:var(--bg); color:var(--text); font-family:var(--sans); min-hei
   <div class="footer-ref">Environmental Bulletin</div>
   <div class="footer-ref">Open-Meteo · NWS · NOAA CO-OPS · NOAA SWPC · USGS · NASA EONET / JPL · GDACS · RainViewer · Iowa Mesonet · © OpenStreetMap</div>
   <div class="footer-ref" id="footer-coords">--</div>
+  <button class="hdr-btn" id="btn-update" title="Ask GitHub whether a newer build of the Android app is out" hidden>Check for app update</button>
 </footer>
 
 <script>
@@ -2904,6 +2905,8 @@ function init() {
   document.querySelectorAll('.scale-tab').forEach(b => b.addEventListener('click', () => setScaleTab(b.dataset.scale)));
   document.querySelectorAll('.evt-filter-btn[data-evt-filter]').forEach(b => b.addEventListener('click', () => applyEventFilter(b.dataset.evtFilter)));
   $('alert-banner').addEventListener('click', () => { setScaleTab('regional'); setTimeout(() => { const p = $('alerts-panel'); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 200); });
+  // Inside the Android app: ask the shell to look for a newer build now (it answers with a prompt or a short note)
+  if (NATIVE) { const up = $('btn-update'); up.hidden = false; up.addEventListener('click', () => { try { NATIVE.postMessage(JSON.stringify({ type: 'checkUpdate' })); } catch (e) {} }); }
   const unitBtn = $('btn-unit'), paintUnit = () => { unitBtn.textContent = F() ? '°F · US' : '°C · Metric'; };
   unitBtn.addEventListener('click', () => { STATE.useFahrenheit = !STATE.useFahrenheit; savePrefs(); paintUnit(); refresh(); });
   paintUnit();

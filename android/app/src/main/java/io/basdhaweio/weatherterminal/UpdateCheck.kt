@@ -12,32 +12,55 @@ import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 
-// "Update available": when the app opens it reads latest.json from the rolling GitHub release that CI publishes
-// (.github/workflows/android-build.yml writes it next to the APK, with the build's versionCode) and compares that
-// with the installed build. A newer one offers Install / Later. Install downloads the APK into the app's cache and
-// hands it to Android's installer, which asks for confirmation as it always does (and, the first time, for
-// permission for this app to install updates). Nothing is installed silently. "Later" keeps quiet about that
-// build for a day. The site inside the app updates by itself; this is only for the native shell.
+// "Update available". Every time the app comes to the front it reads latest.json from the rolling GitHub release
+// that CI publishes (.github/workflows/android-build.yml writes it next to the APK, with the build's versionCode)
+// and compares that with the installed build — at most once every ten minutes, and not only on a cold start,
+// because Android keeps the app alive in the background for days. A newer build offers Install / Later. Install
+// downloads the APK into the app's cache and hands it to Android's installer, which asks for confirmation as it
+// always does (and, the first time, for permission for this app to install updates). Nothing is installed
+// silently. "Later" keeps quiet about that build for a day. "Check for updates" in the app (manual) asks right away
+// and always says what it found. The site inside the app updates by itself; this is only for the native shell.
 object UpdateCheck {
     private const val LATEST = "https://github.com/basdhaweio/weatherTerminal/releases/download/debug-latest/latest.json"
     private const val APK = "https://github.com/basdhaweio/weatherTerminal/releases/download/debug-latest/weather-terminal.apk"
     private const val APP = "Weather Terminal"
     private const val FILE = "update"
-    private var checked = false
+    private const val EVERY_MS = 10 * 60_000L
+    @Volatile private var lastCheck = 0L
+    @Volatile private var showing = false
 
-    fun run(activity: Activity) {
-        if (checked) return            // once per launch
-        checked = true
+    /** Call from onResume. */
+    fun onOpen(activity: Activity) {
+        if (System.currentTimeMillis() - lastCheck < EVERY_MS) return
+        check(activity, false)
+    }
+
+    /** "Check for updates": asks now, ignores an earlier "Later", and reports the answer either way. */
+    fun manual(activity: Activity) {
+        Toast.makeText(activity.applicationContext, "Checking for updates…", Toast.LENGTH_SHORT).show()
+        check(activity, true)
+    }
+
+    fun build(ctx: Context): Long = installed(ctx)
+
+    private fun check(activity: Activity, manual: Boolean) {
+        lastCheck = System.currentTimeMillis()
         val ctx = activity.applicationContext
         Thread {
             try {
-                val latest = JSONObject(text(LATEST))
+                // the query string keeps a cached copy of the file from answering
+                val latest = JSONObject(text(LATEST + "?t=" + System.currentTimeMillis()))
                 val code = latest.optLong("versionCode")
+                val mine = installed(ctx)
                 val prefs = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE)
                 val later = prefs.getLong("laterCode", 0L) == code && System.currentTimeMillis() - prefs.getLong("laterAt", 0L) < 86_400_000L
-                if (code > installed(ctx) && !later) activity.runOnUiThread { offer(activity, code, latest.optString("url", APK)) }
+                activity.runOnUiThread {
+                    if (code > mine && (manual || !later)) offer(activity, code, latest.optString("url", APK))
+                    else if (manual) Toast.makeText(ctx, "$APP is up to date (build $mine).", Toast.LENGTH_LONG).show()
+                }
             } catch (e: Exception) {
-                // offline, or no latest.json published yet: nothing to offer
+                lastCheck = 0L          // offline or GitHub unreachable: try again at the next open
+                if (manual) activity.runOnUiThread { Toast.makeText(ctx, "Couldn't check for updates: ${e.message}", Toast.LENGTH_LONG).show() }
             }
         }.start()
     }
@@ -49,7 +72,8 @@ object UpdateCheck {
     }
 
     private fun offer(activity: Activity, code: Long, url: String) {
-        if (activity.isFinishing || activity.isDestroyed) return
+        if (activity.isFinishing || activity.isDestroyed || showing) return
+        showing = true
         AlertDialog.Builder(activity)
             .setTitle("Update available")
             .setMessage("A newer $APP app is ready (build $code; you have ${installed(activity)}). Your data stays as it is.")
@@ -57,6 +81,7 @@ object UpdateCheck {
             .setNegativeButton("Later") { _, _ ->
                 activity.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putLong("laterCode", code).putLong("laterAt", System.currentTimeMillis()).apply()
             }
+            .setOnDismissListener { showing = false }
             .show()
     }
 

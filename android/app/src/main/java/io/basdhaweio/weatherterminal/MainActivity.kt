@@ -176,7 +176,6 @@ class MainActivity : ComponentActivity() {
             )
         }
         setContentView(root)
-        UpdateCheck.run(this)   // a newer build of the app itself? offers Install / Later
 
         val density = resources.displayMetrics.density
         val extraTopPx = (16 * density).toInt()
@@ -233,11 +232,14 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         if (Widgets.anyPlaced(this)) Refresh.ifStale(this)
+        UpdateCheck.onOpen(this)   // a newer build of the app itself? offers Install / Later
     }
 
     private fun onDashboardMessage(data: String?) {
         try {
             val o = JSONObject(data ?: return)
+            // the footer's "Check for app update"
+            if (o.optString("type") == "checkUpdate") { runOnUiThread { UpdateCheck.manual(this) }; return }
             if (o.optString("type") != "prefs") return
             val lat = o.getDouble("lat")
             val lng = o.getDouble("lng")
