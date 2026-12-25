@@ -170,7 +170,7 @@ object Icons {
     fun tide(w: Int, h: Int, nextIsHigh: Boolean?, hoursToNext: Double?): Bitmap {
         val b = bitmap(w, h); val c = Canvas(b); val fw = b.width.toFloat(); val fh = b.height.toFloat()
         tile(c, fw, fh, DAY_TILE)
-        val mid = fh * 0.62f; val amp = fh * 0.2f
+        val mid = fh * 0.72f; val amp = fh * 0.17f
         val span = 12.42            // hours across the picture: one full tide
         val nowX = 0.22f            // where "now" sits, so a little of the past shows too
         val toNext = (hoursToNext ?: 3.1).coerceIn(0.0, 6.21)
