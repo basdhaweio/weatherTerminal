@@ -208,7 +208,7 @@ object Widgets {
         // Rain: today's chance, with the humidity under it
         val pop = t?.pop
         v.setTextViewText(R.id.w_rain, if (pop != null) "$pop%" else "—")
-        v.setTextViewText(R.id.w_humid, "${s.humidity}% humid")
+        v.setTextViewText(R.id.w_humid, "rain · ${s.humidity}% RH")
         v.setProgressBar(R.id.w_rain_bar, 100, (pop ?: 0).coerceIn(0, 100), false)
 
         // Space weather: the planetary K index, 0 to 9
@@ -221,7 +221,7 @@ object Widgets {
         val moon = Format.moonParts(System.currentTimeMillis())
         v.setTextViewText(R.id.w_moon_icon, moon.icon)
         v.setTextViewText(R.id.w_moon, "${moon.illum}%")
-        v.setTextViewText(R.id.w_moon_sub, moon.name)
+        v.setTextViewText(R.id.w_moon_sub, moon.name.removeSuffix(" moon"))
         v.setProgressBar(R.id.w_moon_bar, 100, moon.illum.coerceIn(0, 100), false)
 
         v.setTextViewText(R.id.w_tide, s.tide ?: ctx.getString(
