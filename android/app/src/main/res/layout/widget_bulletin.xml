@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Bulletin: now, an alert if there is one, five tiles, each a drawn picture of its reading (wind, rain, tide, aurora,
-     moon) over the number, and the coming days. RemoteViews: LinearLayout / TextView / ImageView. -->
+<!-- Bulletin: now, an alert if there is one, four drawn pictures (wind, rain, aurora, moon), each over its number, the
+     tide as a wide curve, and the coming days. RemoteViews: LinearLayout / FrameLayout / TextView / ImageView. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/w_root"
     android:layout_width="match_parent"
@@ -93,17 +93,15 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:layout_marginEnd="5dp"
-            android:background="@drawable/widget_tile_bg"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:paddingHorizontal="3dp"
-            android:paddingVertical="5dp">
+            android:layout_marginEnd="6dp"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
 
             <ImageView
                 android:id="@+id/w_wind_img"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
                 android:contentDescription="Wind"
                 android:scaleType="fitCenter" />
 
@@ -111,25 +109,24 @@
                 android:id="@+id/w_wind"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
+                android:layout_marginTop="2dp"
                 android:gravity="center"
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="—"
                 android:textColor="@color/w_bright"
-                android:textSize="13sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/w_gust"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
                 android:ellipsize="end"
                 android:gravity="center"
                 android:includeFontPadding="false"
                 android:maxLines="1"
-                android:text=""
+                android:text="Wind"
                 android:textColor="@color/w_muted"
                 android:textSize="9sp" />
         </LinearLayout>
@@ -137,88 +134,40 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:layout_marginEnd="5dp"
-            android:background="@drawable/widget_tile_bg"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:paddingHorizontal="3dp"
-            android:paddingVertical="5dp">
+            android:layout_marginEnd="6dp"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
 
             <ImageView
                 android:id="@+id/w_rain_img"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:contentDescription="Chance of rain"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:contentDescription="Rain"
                 android:scaleType="fitCenter" />
 
             <TextView
                 android:id="@+id/w_rain"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
+                android:layout_marginTop="2dp"
                 android:gravity="center"
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="—"
                 android:textColor="@color/w_bright"
-                android:textSize="13sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/w_humid"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
                 android:ellipsize="end"
                 android:gravity="center"
                 android:includeFontPadding="false"
                 android:maxLines="1"
-                android:text=""
-                android:textColor="@color/w_muted"
-                android:textSize="9sp" />
-        </LinearLayout>
-        <LinearLayout
-            android:id="@+id/w_row_tide"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:layout_marginEnd="5dp"
-            android:background="@drawable/widget_tile_bg"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:paddingHorizontal="3dp"
-            android:paddingVertical="5dp">
-
-            <ImageView
-                android:id="@+id/w_tide_img"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:contentDescription="Next tide"
-                android:scaleType="fitCenter" />
-
-            <TextView
-                android:id="@+id/w_tide"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:gravity="center"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:text="—"
-                android:textColor="@color/w_bright"
-                android:textSize="13sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/w_tide_sub"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
-                android:ellipsize="end"
-                android:gravity="center"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:text=""
+                android:text="Rain"
                 android:textColor="@color/w_muted"
                 android:textSize="9sp" />
         </LinearLayout>
@@ -227,43 +176,40 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:layout_marginEnd="5dp"
-            android:background="@drawable/widget_tile_bg"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:paddingHorizontal="3dp"
-            android:paddingVertical="5dp">
+            android:layout_marginEnd="6dp"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
 
             <ImageView
                 android:id="@+id/w_space_img"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:contentDescription="Aurora, Kp index"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:contentDescription="Aurora"
                 android:scaleType="fitCenter" />
 
             <TextView
                 android:id="@+id/w_space"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
+                android:layout_marginTop="2dp"
                 android:gravity="center"
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="—"
                 android:textColor="@color/w_bright"
-                android:textSize="13sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/w_space_sub"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
                 android:ellipsize="end"
                 android:gravity="center"
                 android:includeFontPadding="false"
                 android:maxLines="1"
-                android:text=""
+                android:text="Aurora"
                 android:textColor="@color/w_muted"
                 android:textSize="9sp" />
         </LinearLayout>
@@ -272,46 +218,89 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:background="@drawable/widget_tile_bg"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:paddingHorizontal="3dp"
-            android:paddingVertical="5dp">
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
 
             <ImageView
                 android:id="@+id/w_moon_img"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:contentDescription="Moon phase"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:contentDescription="Moon"
                 android:scaleType="fitCenter" />
 
             <TextView
                 android:id="@+id/w_moon"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
+                android:layout_marginTop="2dp"
                 android:gravity="center"
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="—"
                 android:textColor="@color/w_bright"
-                android:textSize="13sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/w_moon_sub"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
                 android:ellipsize="end"
                 android:gravity="center"
                 android:includeFontPadding="false"
                 android:maxLines="1"
-                android:text=""
+                android:text="Moon"
                 android:textColor="@color/w_muted"
                 android:textSize="9sp" />
         </LinearLayout>
     </LinearLayout>
+
+    <!-- the tide: a wide picture of the curve with a dot for now, the next tide written over its top edge -->
+    <FrameLayout
+        android:id="@+id/w_row_tide"
+        android:layout_width="match_parent"
+        android:layout_height="34dp"
+        android:layout_marginTop="6dp">
+
+        <ImageView
+            android:id="@+id/w_tide_img"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="Tide"
+            android:scaleType="fitXY" />
+
+        <TextView
+            android:id="@+id/w_tide"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|start"
+            android:layout_marginStart="9dp"
+            android:layout_marginEnd="76dp"
+            android:layout_marginTop="3dp"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="—"
+            android:textColor="@color/w_bright"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/w_updated"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|end"
+            android:fontFamily="monospace"
+            android:maxLines="1"
+            android:paddingStart="12dp"
+            android:paddingEnd="9dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="8dp"
+            android:text="@string/widget_loading"
+            android:textColor="@color/w_muted"
+            android:textSize="9sp" />
+    </FrameLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -571,16 +560,4 @@
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>
-
-    <TextView
-        android:id="@+id/w_updated"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="3dp"
-        android:fontFamily="monospace"
-        android:gravity="end"
-        android:maxLines="1"
-        android:text="@string/widget_loading"
-        android:textColor="@color/w_muted"
-        android:textSize="9sp" />
 </LinearLayout>

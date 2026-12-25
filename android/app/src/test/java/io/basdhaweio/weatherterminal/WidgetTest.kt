@@ -84,6 +84,9 @@ class WidgetTest {
         assertEquals("--", Format.temp(Double.NaN, true))
         assertEquals("NE", Format.compass(55)); assertEquals("N", Format.compass(359)); assertEquals("N", Format.compass(-2))
         assertTrue(Format.moon(1798128000000L).contains("Full moon"))
+        // 06:00 UTC is 1:00 AM in New York: a 3:45 AM tide is 2.75 hours off, and a 12:15 AM one comes round tomorrow
+        assertEquals(2.75, Widgets.hoursUntil("3:45 AM", "America/New_York", 1798092000000L)!!, 0.01)
+        assertEquals(23.25, Widgets.hoursUntil("12:15 AM", "America/New_York", 1798092000000L)!!, 0.01)
         assertTrue("waxing two days after a new moon", Format.moonParts(947182440000L + 2 * 86400000L).waxing)
         assertFalse("waning a week after full", Format.moonParts(947182440000L + 22 * 86400000L).waxing)   // 2026-12-24 is full (99% lit)
     }
@@ -111,9 +114,9 @@ class WidgetTest {
 
         val b = Widgets.bulletin(ctx, s).apply(ctx, parent)
         assertEquals("NE 9 kt", text(b, R.id.w_wind))
-        assertEquals("gusts 16", text(b, R.id.w_gust))
+        assertEquals("Wind", text(b, R.id.w_gust))
         assertEquals("Kp 4.7", text(b, R.id.w_space))
-        assertEquals("active", text(b, R.id.w_space_sub))
+        assertEquals("Aurora", text(b, R.id.w_space_sub))
         assertEquals("20%", text(b, R.id.w_rain))
         assertEquals("FRI", text(b, R.id.w_d2_dow))
         assertNotNull((b.findViewById<android.widget.ImageView>(R.id.w_moon_img)).drawable)

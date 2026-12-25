@@ -112,6 +112,16 @@ object Widgets {
 
     private fun today(s: Snapshot) = s.days.firstOrNull()
 
+    /** Hours from [now] until a clock time such as "3:45 AM" next comes round in [zone], or null if it can't be read. */
+    internal fun hoursUntil(clockText: String, zone: String, now: Long): Double? = try {
+        val tz = TimeZone.getTimeZone(zone)
+        val day = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = tz }.format(Date(now))
+        val at = SimpleDateFormat("yyyy-MM-dd h:mm a", Locale.US).apply { timeZone = tz }.parse("$day $clockText")!!.time
+        ((if (at < now - 30 * 60_000L) at + 86_400_000L else at) - now) / 3_600_000.0
+    } catch (e: Exception) {
+        null
+    }
+
     // ── Current conditions (2×2) ──
     fun conditions(ctx: Context, s: Snapshot?): RemoteViews {
         val v = RemoteViews(ctx.packageName, R.layout.widget_conditions)
@@ -200,43 +210,40 @@ object Widgets {
         v.setTextViewText(R.id.w_icon, Format.icon(s.code, s.isDay))
         v.setTextViewText(R.id.w_cond, "${Format.describe(s.code)} · feels ${Format.temp(s.feelsC, f)}")
 
-        val px = (36 * ctx.resources.displayMetrics.density).toInt()
+        val density = ctx.resources.displayMetrics.density
+        val px = (64 * density).toInt()
 
         // Wind: a compass arrow along it
         v.setImageViewBitmap(R.id.w_wind_img, Icons.wind(px, s.windDir))
         v.setTextViewText(R.id.w_wind, "${Format.compass(s.windDir)} ${s.windKt.roundToInt()} kt")
-        v.setTextViewText(R.id.w_gust, "gusts ${s.gustKt.roundToInt()}")
 
         // Rain: a drop filled to today's chance
         val pop = t?.pop
         v.setImageViewBitmap(R.id.w_rain_img, Icons.rain(px, pop))
         v.setTextViewText(R.id.w_rain, if (pop != null) "$pop%" else "—")
-        v.setTextViewText(R.id.w_humid, "rain today")
 
-        // Tide: "Low 3:45 AM · -0.9 ft" becomes the time, with the kind and height under it
-        val tide = s.tide
-        val kind = tide?.substringBefore(' ')
-        v.setImageViewBitmap(R.id.w_tide_img, Icons.tide(px, when (kind) { "High" -> true; "Low" -> false; else -> null }))
-        if (tide != null && (kind == "High" || kind == "Low")) {
-            v.setTextViewText(R.id.w_tide, tide.substringAfter(' ').substringBefore(" · "))
-            v.setTextViewText(R.id.w_tide_sub, (kind.lowercase(Locale.US) + " " + tide.substringAfter(" · ", "")).trim())
-        } else {
-            v.setTextViewText(R.id.w_tide, tide ?: "—")
-            v.setTextViewText(R.id.w_tide_sub, ctx.getString(
-                if (tide != null) R.string.widget_tide_label else if (place.tideStation == null) R.string.widget_tide_unset else R.string.widget_tide_wait))
-        }
-
-        // Space weather: aurora that grows with the planetary K index (0 to 9)
+        // Aurora: grows with the planetary K index (0 to 9)
         val kp = s.kp
         v.setImageViewBitmap(R.id.w_space_img, Icons.aurora(px, kp))
         v.setTextViewText(R.id.w_space, if (kp != null) "Kp ${String.format(Locale.US, "%.1f", kp)}" else "—")
-        v.setTextViewText(R.id.w_space_sub, if (kp != null) Format.kpLabel(kp) else ctx.getString(R.string.widget_no_data))
 
         // Moon: the disc as it is lit tonight, the right way round for this hemisphere
         val moon = Format.moonParts(System.currentTimeMillis())
         v.setImageViewBitmap(R.id.w_moon_img, Icons.moon(px, moon.illum / 100.0, moon.waxing, s.lat < 0))
         v.setTextViewText(R.id.w_moon, "${moon.illum}%")
-        v.setTextViewText(R.id.w_moon_sub, moon.name.removeSuffix(" moon"))
+
+        // Tide: "Low 3:45 AM · -0.9 ft" becomes the curve up to that low, with a dot for now
+        val tide = s.tide
+        val kind = tide?.substringBefore(' ')
+        val known = tide != null && (kind == "High" || kind == "Low")
+        val clock = if (known) tide!!.substringAfter(' ').substringBefore(" · ") else null
+        v.setImageViewBitmap(R.id.w_tide_img, Icons.tide((320 * density).toInt(), (34 * density).toInt(),
+            if (known) kind == "High" else null, clock?.let { hoursUntil(it, s.timeZone, System.currentTimeMillis()) }))
+        v.setTextViewText(R.id.w_tide, when {
+            known -> "$kind tide ${tide!!.substringAfter(' ')}"
+            tide != null -> tide
+            else -> ctx.getString(if (place.tideStation == null) R.string.widget_no_tide else R.string.widget_tide_pending)
+        })
 
         days(v, s, f)
         alertLine(v, s)
