@@ -33,6 +33,11 @@ APK's assets (`syncWebAssets` task) as an offline fallback.
 - Fetches the NASA/JPL asteroid and fireball feeds and the NHC storm feed
   natively. Those servers send no CORS header, so a plain web page cannot
   read them; inside the app they work.
+- **Locate** reads the phone's position in the app itself (`MainActivity.locate`: a recent fix if there is one, else
+  every location source at once, first answer wins) instead of leaving it to the WebView, which often times out
+  indoors. After a tap on Locate the dashboard *follows* the phone: the position is read again each time the app
+  is opened or brought back, and the widgets move with it. Picking a place by search stops following. Nothing is
+  read in the background, so a widget catches up with a journey when the app is next opened.
 - Bridges the browser geolocation prompt to Android's runtime location
   permission dialog.
 - Opens external links in the system browser.

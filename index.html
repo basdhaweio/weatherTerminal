@@ -340,7 +340,7 @@ body { background:var(--bg); color:var(--text); font-family:var(--sans); min-hei
       <input class="hdr-input" id="inp-loc" type="search" placeholder="Search city or lat, lng" autocomplete="off" aria-label="Search for a location">
       <div class="loc-results" id="loc-results" hidden></div>
     </div>
-    <button class="hdr-btn" id="btn-locate" title="Use my current location">📍 Locate</button>
+    <button class="hdr-btn" id="btn-locate" title="Use my current location, and keep following it">📍 Locate</button>
     <span class="hdr-name" id="loc-name"></span>
   </div>
   <div class="hdr-right">
@@ -951,6 +951,7 @@ const STATE = {
   useFahrenheit: saved.useFahrenheit ?? true,
   tab: saved.tab ?? 'local',
   recent: Array.isArray(saved.recent) ? saved.recent : [],
+  follow: !!saved.follow,   // keep to the device's position: re-located whenever the dashboard is opened
   tz: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
   weather: null, alerts: null, kp: null, kpForecastMax: null, tideStation: null,
   lastFetch: null, charts: {},
@@ -959,7 +960,7 @@ function savePrefs() {
   try {
     localStorage.setItem('wx_prefs', JSON.stringify({
       lat: STATE.lat, lng: STATE.lng, name: STATE.name,
-      useFahrenheit: STATE.useFahrenheit, tab: STATE.tab, recent: STATE.recent,
+      useFahrenheit: STATE.useFahrenheit, tab: STATE.tab, recent: STATE.recent, follow: STATE.follow,
     }));
   } catch (e) {}
   // Home-screen widgets read the location and units from here
@@ -1243,6 +1244,7 @@ async function searchLocation(q) {
 }
 function chooseLoc(i) {
   const it = locItems[i]; if (!it) return;
+  stopFollowing();   // a place picked by hand stays put
   setLocation(it.lat, it.lng, it.coordsOnly ? '' : it.name);
 }
 function initLocationUI() {
@@ -1260,7 +1262,7 @@ function initLocationUI() {
     if (e.key === 'Enter') {
       e.preventDefault();
       const c = parseCoords(inp.value);
-      if (c) setLocation(c.lat, c.lng, '');
+      if (c) { stopFollowing(); setLocation(c.lat, c.lng, ''); }
       else if (locItems.length) chooseLoc(locSel >= 0 ? locSel : 0);
       else { clearTimeout(locTimer); searchLocation(inp.value); }
     }
@@ -1270,16 +1272,63 @@ function initLocationUI() {
   document.addEventListener('click', e => { if (!e.target.closest('.loc-search')) hideLocResults(); });
   $('btn-locate').addEventListener('click', () => useMyLocation(true));
 }
+// "Locate" puts the dashboard on the device's position and keeps it there: while following, the position is
+// read again each time the dashboard is opened or brought back, so it moves when you travel. Picking a place by
+// search or coordinates stops following. In the Android app the shell reads the position itself (the WebView's
+// own geolocation often times out indoors); a browser, or an older build of the app, uses navigator.geolocation.
+let locating = false, lastLocate = 0, nativeLocateTimer = null;
+function paintLocate() {
+  const btn = $('btn-locate'); if (!btn) return;
+  btn.textContent = locating ? '📍 …' : STATE.follow ? '📍 Following' : '📍 Locate';
+  btn.classList.toggle('on', STATE.follow && !locating);
+  btn.title = STATE.follow ? 'Following your current location — tap to re-check now. Search for a place to stop.' : 'Use my current location, and keep following it';
+}
+function stopFollowing() { if (STATE.follow) { STATE.follow = false; paintLocate(); } }
+function kmBetween(aLat, aLng, bLat, bLng) {
+  const r = Math.PI / 180, x = (bLng - aLng) * r * Math.cos((aLat + bLat) / 2 * r), y = (bLat - aLat) * r;
+  return Math.sqrt(x * x + y * y) * 6371;
+}
+function locateDone(lat, lng, interactive) {
+  locating = false; lastLocate = Date.now(); clearTimeout(locateNoteTimer);
+  if (interactive || firstVisit) STATE.follow = true;
+  // a quiet re-check only moves the dashboard once you are a couple of kilometres from where it last had you
+  if (interactive || kmBetween(STATE.lat, STATE.lng, lat, lng) > 2) setLocation(lat, lng, '');
+  else { savePrefs(); renderLocName(); }
+  paintLocate();
+}
+// What a tap on Locate is doing, written where the place name is: a tap must never look like nothing happened,
+// and a pop-up is not something every WebView shows.
+let locateNoteTimer = null;
+function locateNote(msg, ms) {
+  clearTimeout(locateNoteTimer);
+  set('loc-name', msg);
+  if (ms) locateNoteTimer = setTimeout(renderLocName, ms);
+}
+function locateFailed(msg, interactive) {
+  locating = false; paintLocate();
+  if (interactive) locateNote('⚠ Could not get your location: ' + msg, 12000); else renderLocName();
+}
+function browserLocate(interactive) {
+  if (!('geolocation' in navigator)) { locateFailed('this device has no location service', interactive); return; }
+  navigator.geolocation.getCurrentPosition(
+    pos => locateDone(pos.coords.latitude, pos.coords.longitude, interactive),
+    err => locateFailed(err.message, interactive),
+    { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 });
+}
 function useMyLocation(interactive) {
-  if (!('geolocation' in navigator)) { if (interactive) alert('Geolocation is not available on this device'); return; }
-  const btn = $('btn-locate'); if (btn) btn.textContent = '📍 …';
-  navigator.geolocation.getCurrentPosition(pos => {
-    if (btn) btn.textContent = '📍 Locate';
-    setLocation(pos.coords.latitude, pos.coords.longitude, '');
-  }, err => {
-    if (btn) btn.textContent = '📍 Locate';
-    if (interactive) alert('Could not get your location: ' + err.message);
-  }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 600000 });
+  if (locating) return;
+  locating = true; paintLocate();
+  if (interactive) locateNote('Finding your location…');
+  if (!NATIVE) { browserLocate(interactive); return; }
+  // Ask the app. It answers "on it" at once; an older build never does, and the browser way takes over.
+  window.__wtLocate = {
+    ack() { clearTimeout(nativeLocateTimer); },
+    ok(lat, lng) { clearTimeout(nativeLocateTimer); locateDone(lat, lng, interactive); },
+    fail(msg) { clearTimeout(nativeLocateTimer); locateFailed(msg, interactive); },
+  };
+  nativeLocateTimer = setTimeout(() => browserLocate(interactive), 1500);
+  try { NATIVE.postMessage(JSON.stringify({ type: 'locate', ask: !!interactive || firstVisit })); }
+  catch (e) { clearTimeout(nativeLocateTimer); browserLocate(interactive); }
 }
 
 // ═══════════════════════════════════════════════════
@@ -2926,10 +2975,15 @@ function init() {
     const mins = Math.round((Date.now() - STATE.lastFetch) / MIN);
     setStatus(mins === 0 ? 'Just updated' : `Updated ${mins}m ago`, mins > 20);
   }, MIN);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && STATE.lastFetch && Date.now() - STATE.lastFetch > 10 * MIN) refresh(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    if (STATE.follow && Date.now() - lastLocate > 10 * MIN) useMyLocation(false);
+    if (STATE.lastFetch && Date.now() - STATE.lastFetch > 10 * MIN) refresh();
+  });
 
-  // First visit: offer the device's position
-  if (firstVisit) useMyLocation(false);
+  // First visit: offer the device's position. Following: read it again on every open.
+  paintLocate();
+  if (firstVisit || STATE.follow) useMyLocation(false);
 }
 init();
 </script>

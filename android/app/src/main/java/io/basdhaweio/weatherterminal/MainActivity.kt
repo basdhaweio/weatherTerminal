@@ -5,8 +5,13 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.location.Location
+import android.location.LocationManager
 import android.net.Uri
 import android.os.Bundle
+import android.os.CancellationSignal
+import android.os.Handler
+import android.os.Looper
 import android.webkit.GeolocationPermissions
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
@@ -20,6 +25,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.core.location.LocationManagerCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewAssetLoader
@@ -65,6 +71,83 @@ class MainActivity : ComponentActivity() {
         pendingGeoCallback?.invoke(pendingGeoOrigin, granted, granted)
         pendingGeoCallback = null
         pendingGeoOrigin = null
+        if (pendingLocate) {
+            pendingLocate = false
+            if (granted) readLocation() else locateFail("location permission was not given to Weather Terminal")
+        }
+    }
+
+    // ── "Locate" in the dashboard: the position is read here, not by the WebView ──
+    private var pendingLocate = false
+    private var locateSignal: CancellationSignal? = null
+    private val main = Handler(Looper.getMainLooper())
+
+    private fun locateJs(call: String) {
+        webView.evaluateJavascript("window.__wtLocate && window.__wtLocate.$call", null)
+    }
+    private fun locateOk(l: Location) = locateJs("ok(${l.latitude}, ${l.longitude})")
+    private var locateLoud = false
+    private fun locateFail(why: String) {
+        locateJs("fail(${JSONObject.quote(why)})")
+        // a tap on Locate also gets the reason as a toast, in case the page is scrolled away from its header
+        if (locateLoud) Toast.makeText(this, "Could not get your location: $why", Toast.LENGTH_LONG).show()
+    }
+
+    /** The dashboard asked where the phone is. A quiet re-check never raises the permission prompt. */
+    private fun locate(mayAsk: Boolean) {
+        locateJs("ack()")
+        locateLoud = mayAsk
+        when {
+            hasLocationPermission() -> readLocation()
+            mayAsk -> {
+                pendingLocate = true
+                locationPermissionRequest.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+            }
+            else -> locateFail("location permission has not been given")
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun readLocation() {
+        val lm = getSystemService(LOCATION_SERVICE) as LocationManager
+        if (!LocationManagerCompat.isLocationEnabled(lm)) { locateFail("Location is switched off on this phone"); return }
+        val providers = listOf("fused", LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER).filter {
+            try { lm.isProviderEnabled(it) } catch (e: Exception) { false }
+        }
+        if (providers.isEmpty()) { locateFail("no location source is available"); return }
+        // A fix from the last few minutes is as good as a new one, and comes at once.
+        val recent = providers.mapNotNull { try { lm.getLastKnownLocation(it) } catch (e: Exception) { null } }
+            .filter { System.currentTimeMillis() - it.time < 5 * 60_000L }.maxByOrNull { it.time }
+        if (recent != null) { locateOk(recent); return }
+        locateSignal?.cancel()
+        val signal = CancellationSignal()
+        locateSignal = signal
+        var done = false
+        var left = providers.size
+        // Ask every source at once and take the first that answers; give up after 25 seconds.
+        val giveUp = Runnable {
+            if (!done) {
+                done = true; signal.cancel()
+                val stale = providers.mapNotNull { try { lm.getLastKnownLocation(it) } catch (e: Exception) { null } }.maxByOrNull { it.time }
+                if (stale != null) locateOk(stale) else locateFail("the phone could not find its position — try again outdoors or near a window")
+            }
+        }
+        main.postDelayed(giveUp, 25_000L)
+        for (p in providers) {
+            try {
+                LocationManagerCompat.getCurrentLocation(lm, p, signal, ContextCompat.getMainExecutor(this)) { loc ->
+                    left--
+                    if (!done && loc != null) {
+                        done = true; main.removeCallbacks(giveUp); signal.cancel(); locateOk(loc)
+                    } else if (!done && left <= 0) {
+                        main.removeCallbacks(giveUp); giveUp.run()
+                    }
+                }
+            } catch (e: Exception) {
+                left--
+            }
+        }
+        if (left <= 0 && !done) { main.removeCallbacks(giveUp); giveUp.run() }
     }
 
     @SuppressLint("SetJavaScriptEnabled", "RequiresFeature")
@@ -240,6 +323,7 @@ class MainActivity : ComponentActivity() {
             val o = JSONObject(data ?: return)
             // the footer's "Check for app update"
             if (o.optString("type") == "checkUpdate") { runOnUiThread { UpdateCheck.manual(this) }; return }
+            if (o.optString("type") == "locate") { runOnUiThread { locate(o.optBoolean("ask")) }; return }
             if (o.optString("type") != "prefs") return
             val lat = o.getDouble("lat")
             val lng = o.getDouble("lng")
@@ -297,6 +381,8 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         pendingGeoCallback?.invoke(pendingGeoOrigin, false, false)
         pendingGeoCallback = null
+        locateSignal?.cancel()
+        main.removeCallbacksAndMessages(null)
         webView.destroy()
         super.onDestroy()
     }
