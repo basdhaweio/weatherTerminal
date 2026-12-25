@@ -35,6 +35,14 @@ APK's assets (`syncWebAssets` task) as an offline fallback.
 - Opens external links in the system browser.
 - Dark system bars and launcher icon matching the dashboard's theme.
 
+## Updates
+
+When the app opens it checks `latest.json` in the `debug-latest` release (CI writes it beside the APK with the build
+number, for builds from `main`). If a newer build exists it shows **Update available** with Install and Later.
+Install downloads the APK and opens Android's installer, which asks before installing (and, the first time, asks you
+to allow this app to install updates). Later keeps quiet about that build for a day. The build that first has this
+still has to be installed by hand.
+
 ## Building
 
 CI runs the widget tests and builds a debug APK on every push touching

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A downloaded update is handed to Android's installer from the app's cache (UpdateCheck.kt) -->
+<paths>
+    <cache-path name="updates" path="updates/" />
+</paths>

@@ -66,3 +66,8 @@ jobs:
             || true
           gh release edit "$TAG" --notes "Rolling debug build from \`$GITHUB_REF_NAME\` @ ${GITHUB_SHA::7} (build $GITHUB_RUN_NUMBER), replaced automatically by CI on every push."
           gh release upload "$TAG" "$FILE" --clobber
+          # main only: what the installed app compares itself with when it opens (UpdateCheck.kt)
+          if [ "$TAG" = "debug-latest" ]; then
+            printf '{"versionCode": %s, "url": "https://github.com/${{ github.repository }}/releases/download/debug-latest/weather-terminal.apk", "commit": "%s"}\n' "$GITHUB_RUN_NUMBER" "$GITHUB_SHA" > latest.json
+            gh release upload "$TAG" latest.json --clobber
+          fi

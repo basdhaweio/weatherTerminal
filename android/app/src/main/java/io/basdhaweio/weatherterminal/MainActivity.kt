@@ -176,6 +176,7 @@ class MainActivity : ComponentActivity() {
             )
         }
         setContentView(root)
+        UpdateCheck.run(this)   // a newer build of the app itself? offers Install / Later
 
         val density = resources.displayMetrics.density
         val extraTopPx = (16 * density).toInt()
