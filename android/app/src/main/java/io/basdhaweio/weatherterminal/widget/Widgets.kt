@@ -208,7 +208,7 @@ object Widgets {
         // Rain: today's chance, with the humidity under it
         val pop = t?.pop
         v.setTextViewText(R.id.w_rain, if (pop != null) "$pop%" else "—")
-        v.setTextViewText(R.id.w_humid, "rain · ${s.humidity}% RH")
+        v.setTextViewText(R.id.w_humid, "rain today")
         v.setProgressBar(R.id.w_rain_bar, 100, (pop ?: 0).coerceIn(0, 100), false)
 
         // Space weather: the planetary K index, 0 to 9
