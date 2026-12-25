@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Bulletin: now, an alert if there is one, four tiles (wind, rain, space weather, moon) with bars where a
-     number has a scale, the next tide, and the coming days. RemoteViews: LinearLayout / TextView / ProgressBar. -->
+<!-- Bulletin: now, an alert if there is one, five tiles, each a drawn picture of its reading (wind, rain, tide, aurora,
+     moon) over the number, and the coming days. RemoteViews: LinearLayout / TextView / ImageView. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/w_root"
     android:layout_width="match_parent"
@@ -93,188 +93,179 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:layout_marginEnd="6dp"
+            android:layout_marginEnd="5dp"
             android:background="@drawable/widget_tile_bg"
-            android:gravity="center_vertical"
+            android:gravity="center"
             android:orientation="vertical"
-            android:paddingHorizontal="8dp"
-            android:paddingVertical="4dp">
+            android:paddingHorizontal="3dp"
+            android:paddingVertical="5dp">
+
+            <ImageView
+                android:id="@+id/w_wind_img"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:contentDescription="Wind"
+                android:scaleType="fitCenter" />
 
             <TextView
                 android:id="@+id/w_wind"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:gravity="center"
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="—"
                 android:textColor="@color/w_bright"
-                android:textSize="14sp"
+                android:textSize="13sp"
                 android:textStyle="bold" />
 
-            <LinearLayout
+            <TextView
+                android:id="@+id/w_gust"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/w_wind_icon"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:includeFontPadding="false"
-                    android:text="💨"
-                    android:textSize="10sp" />
-
-                <TextView
-                    android:id="@+id/w_gust"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="3dp"
-                    android:layout_weight="1"
-                    android:ellipsize="end"
-                    android:includeFontPadding="false"
-                    android:maxLines="1"
-                    android:text=""
-                    android:textColor="@color/w_muted"
-                    android:textSize="10sp" />
-            </LinearLayout>
-
-            <ProgressBar
-                android:id="@+id/w_wind_bar"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="4dp"
-                android:layout_marginTop="4dp"
-                android:max="100"
-                android:progress="0"
-                android:progressDrawable="@drawable/widget_bar"
-                android:progressTint="@color/w_sky" />
+                android:layout_marginTop="1dp"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text=""
+                android:textColor="@color/w_muted"
+                android:textSize="9sp" />
         </LinearLayout>
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:layout_marginEnd="6dp"
+            android:layout_marginEnd="5dp"
             android:background="@drawable/widget_tile_bg"
-            android:gravity="center_vertical"
+            android:gravity="center"
             android:orientation="vertical"
-            android:paddingHorizontal="8dp"
-            android:paddingVertical="4dp">
+            android:paddingHorizontal="3dp"
+            android:paddingVertical="5dp">
+
+            <ImageView
+                android:id="@+id/w_rain_img"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:contentDescription="Chance of rain"
+                android:scaleType="fitCenter" />
 
             <TextView
                 android:id="@+id/w_rain"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:gravity="center"
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="—"
                 android:textColor="@color/w_bright"
-                android:textSize="14sp"
+                android:textSize="13sp"
                 android:textStyle="bold" />
 
-            <LinearLayout
+            <TextView
+                android:id="@+id/w_humid"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:layout_marginTop="1dp"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text=""
+                android:textColor="@color/w_muted"
+                android:textSize="9sp" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/w_row_tide"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginEnd="5dp"
+            android:background="@drawable/widget_tile_bg"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingHorizontal="3dp"
+            android:paddingVertical="5dp">
 
-                <TextView
-                    android:id="@+id/w_rain_icon"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:includeFontPadding="false"
-                    android:text="💧"
-                    android:textSize="10sp" />
+            <ImageView
+                android:id="@+id/w_tide_img"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:contentDescription="Next tide"
+                android:scaleType="fitCenter" />
 
-                <TextView
-                    android:id="@+id/w_humid"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="3dp"
-                    android:layout_weight="1"
-                    android:ellipsize="end"
-                    android:includeFontPadding="false"
-                    android:maxLines="1"
-                    android:text=""
-                    android:textColor="@color/w_muted"
-                    android:textSize="10sp" />
-            </LinearLayout>
-
-            <ProgressBar
-                android:id="@+id/w_rain_bar"
-                style="?android:attr/progressBarStyleHorizontal"
+            <TextView
+                android:id="@+id/w_tide"
                 android:layout_width="match_parent"
-                android:layout_height="4dp"
-                android:layout_marginTop="4dp"
-                android:max="100"
-                android:progress="0"
-                android:progressDrawable="@drawable/widget_bar"
-                android:progressTint="@color/w_sky" />
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text="—"
+                android:textColor="@color/w_bright"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/w_tide_sub"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text=""
+                android:textColor="@color/w_muted"
+                android:textSize="9sp" />
         </LinearLayout>
         <LinearLayout
             android:id="@+id/w_row_space"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:layout_marginEnd="6dp"
+            android:layout_marginEnd="5dp"
             android:background="@drawable/widget_tile_bg"
-            android:gravity="center_vertical"
+            android:gravity="center"
             android:orientation="vertical"
-            android:paddingHorizontal="8dp"
-            android:paddingVertical="4dp">
+            android:paddingHorizontal="3dp"
+            android:paddingVertical="5dp">
+
+            <ImageView
+                android:id="@+id/w_space_img"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:contentDescription="Aurora, Kp index"
+                android:scaleType="fitCenter" />
 
             <TextView
                 android:id="@+id/w_space"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:gravity="center"
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="—"
                 android:textColor="@color/w_bright"
-                android:textSize="14sp"
+                android:textSize="13sp"
                 android:textStyle="bold" />
 
-            <LinearLayout
+            <TextView
+                android:id="@+id/w_space_sub"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/w_space_icon"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:includeFontPadding="false"
-                    android:text="🌌"
-                    android:textSize="10sp" />
-
-                <TextView
-                    android:id="@+id/w_space_sub"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="3dp"
-                    android:layout_weight="1"
-                    android:ellipsize="end"
-                    android:includeFontPadding="false"
-                    android:maxLines="1"
-                    android:text=""
-                    android:textColor="@color/w_muted"
-                    android:textSize="10sp" />
-            </LinearLayout>
-
-            <ProgressBar
-                android:id="@+id/w_space_bar"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="4dp"
-                android:layout_marginTop="4dp"
-                android:max="100"
-                android:progress="0"
-                android:progressDrawable="@drawable/widget_bar"
-                android:progressTint="@color/w_ember" />
+                android:layout_marginTop="1dp"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text=""
+                android:textColor="@color/w_muted"
+                android:textSize="9sp" />
         </LinearLayout>
         <LinearLayout
             android:id="@+id/w_row_sky"
@@ -282,102 +273,44 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:background="@drawable/widget_tile_bg"
-            android:gravity="center_vertical"
+            android:gravity="center"
             android:orientation="vertical"
-            android:paddingHorizontal="8dp"
-            android:paddingVertical="4dp">
+            android:paddingHorizontal="3dp"
+            android:paddingVertical="5dp">
+
+            <ImageView
+                android:id="@+id/w_moon_img"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:contentDescription="Moon phase"
+                android:scaleType="fitCenter" />
 
             <TextView
                 android:id="@+id/w_moon"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:gravity="center"
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="—"
                 android:textColor="@color/w_bright"
-                android:textSize="14sp"
+                android:textSize="13sp"
                 android:textStyle="bold" />
 
-            <LinearLayout
+            <TextView
+                android:id="@+id/w_moon_sub"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/w_moon_icon"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:includeFontPadding="false"
-                    android:text="🌕"
-                    android:textSize="10sp" />
-
-                <TextView
-                    android:id="@+id/w_moon_sub"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="3dp"
-                    android:layout_weight="1"
-                    android:ellipsize="end"
-                    android:includeFontPadding="false"
-                    android:maxLines="1"
-                    android:text=""
-                    android:textColor="@color/w_muted"
-                    android:textSize="10sp" />
-            </LinearLayout>
-
-            <ProgressBar
-                android:id="@+id/w_moon_bar"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="4dp"
-                android:layout_marginTop="4dp"
-                android:max="100"
-                android:progress="0"
-                android:progressDrawable="@drawable/widget_bar"
-                android:progressTint="@color/terminal_gold" />
+                android:layout_marginTop="1dp"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text=""
+                android:textColor="@color/w_muted"
+                android:textSize="9sp" />
         </LinearLayout>
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/w_row_tide"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:background="@drawable/widget_tile_bg"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="8dp"
-        android:paddingVertical="5dp">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="🌊"
-            android:textSize="13sp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
-            android:fontFamily="monospace"
-            android:letterSpacing="0.06"
-            android:text="TIDE"
-            android:textColor="@color/w_muted"
-            android:textSize="8sp" />
-
-        <TextView
-            android:id="@+id/w_tide"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="—"
-            android:textColor="@color/w_text"
-            android:textSize="12sp" />
     </LinearLayout>
 
     <LinearLayout

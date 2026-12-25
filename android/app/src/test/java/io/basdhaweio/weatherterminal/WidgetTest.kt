@@ -83,7 +83,9 @@ class WidgetTest {
         assertEquals("22°", Format.temp(22.4, false))
         assertEquals("--", Format.temp(Double.NaN, true))
         assertEquals("NE", Format.compass(55)); assertEquals("N", Format.compass(359)); assertEquals("N", Format.compass(-2))
-        assertTrue(Format.moon(1798128000000L).contains("Full moon"))   // 2026-12-24 is full (99% lit)
+        assertTrue(Format.moon(1798128000000L).contains("Full moon"))
+        assertTrue("waxing two days after a new moon", Format.moonParts(947182440000L + 2 * 86400000L).waxing)
+        assertFalse("waning a week after full", Format.moonParts(947182440000L + 22 * 86400000L).waxing)   // 2026-12-24 is full (99% lit)
     }
 
     private fun text(root: View, id: Int) = root.findViewById<TextView>(id).text.toString()
@@ -114,6 +116,7 @@ class WidgetTest {
         assertEquals("active", text(b, R.id.w_space_sub))
         assertEquals("20%", text(b, R.id.w_rain))
         assertEquals("FRI", text(b, R.id.w_d2_dow))
+        assertNotNull((b.findViewById<android.widget.ImageView>(R.id.w_moon_img)).drawable)
         assertNotNull(text(b, R.id.w_tide))
         assertFalse(text(b, R.id.w_updated).isBlank())
     }

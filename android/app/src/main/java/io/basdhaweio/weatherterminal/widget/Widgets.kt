@@ -200,32 +200,44 @@ object Widgets {
         v.setTextViewText(R.id.w_icon, Format.icon(s.code, s.isDay))
         v.setTextViewText(R.id.w_cond, "${Format.describe(s.code)} · feels ${Format.temp(s.feelsC, f)}")
 
-        // Wind: the bar runs to 30 kt, where a small-craft day turns into a gale
+        val px = (36 * ctx.resources.displayMetrics.density).toInt()
+
+        // Wind: a compass arrow along it
+        v.setImageViewBitmap(R.id.w_wind_img, Icons.wind(px, s.windDir))
         v.setTextViewText(R.id.w_wind, "${Format.compass(s.windDir)} ${s.windKt.roundToInt()} kt")
         v.setTextViewText(R.id.w_gust, "gusts ${s.gustKt.roundToInt()}")
-        v.setProgressBar(R.id.w_wind_bar, 30, s.windKt.roundToInt().coerceIn(0, 30), false)
 
-        // Rain: today's chance, with the humidity under it
+        // Rain: a drop filled to today's chance
         val pop = t?.pop
+        v.setImageViewBitmap(R.id.w_rain_img, Icons.rain(px, pop))
         v.setTextViewText(R.id.w_rain, if (pop != null) "$pop%" else "—")
         v.setTextViewText(R.id.w_humid, "rain today")
-        v.setProgressBar(R.id.w_rain_bar, 100, (pop ?: 0).coerceIn(0, 100), false)
 
-        // Space weather: the planetary K index, 0 to 9
+        // Tide: "Low 3:45 AM · -0.9 ft" becomes the time, with the kind and height under it
+        val tide = s.tide
+        val kind = tide?.substringBefore(' ')
+        v.setImageViewBitmap(R.id.w_tide_img, Icons.tide(px, when (kind) { "High" -> true; "Low" -> false; else -> null }))
+        if (tide != null && (kind == "High" || kind == "Low")) {
+            v.setTextViewText(R.id.w_tide, tide.substringAfter(' ').substringBefore(" · "))
+            v.setTextViewText(R.id.w_tide_sub, (kind.lowercase(Locale.US) + " " + tide.substringAfter(" · ", "")).trim())
+        } else {
+            v.setTextViewText(R.id.w_tide, tide ?: "—")
+            v.setTextViewText(R.id.w_tide_sub, ctx.getString(
+                if (tide != null) R.string.widget_tide_label else if (place.tideStation == null) R.string.widget_tide_unset else R.string.widget_tide_wait))
+        }
+
+        // Space weather: aurora that grows with the planetary K index (0 to 9)
         val kp = s.kp
+        v.setImageViewBitmap(R.id.w_space_img, Icons.aurora(px, kp))
         v.setTextViewText(R.id.w_space, if (kp != null) "Kp ${String.format(Locale.US, "%.1f", kp)}" else "—")
         v.setTextViewText(R.id.w_space_sub, if (kp != null) Format.kpLabel(kp) else ctx.getString(R.string.widget_no_data))
-        v.setProgressBar(R.id.w_space_bar, 90, ((kp ?: 0.0) * 10).roundToInt().coerceIn(0, 90), false)
 
-        // Moon: how much of it is lit
+        // Moon: the disc as it is lit tonight, the right way round for this hemisphere
         val moon = Format.moonParts(System.currentTimeMillis())
-        v.setTextViewText(R.id.w_moon_icon, moon.icon)
+        v.setImageViewBitmap(R.id.w_moon_img, Icons.moon(px, moon.illum / 100.0, moon.waxing, s.lat < 0))
         v.setTextViewText(R.id.w_moon, "${moon.illum}%")
         v.setTextViewText(R.id.w_moon_sub, moon.name.removeSuffix(" moon"))
-        v.setProgressBar(R.id.w_moon_bar, 100, moon.illum.coerceIn(0, 100), false)
 
-        v.setTextViewText(R.id.w_tide, s.tide ?: ctx.getString(
-            if (place.tideStation == null) R.string.widget_no_tide else R.string.widget_tide_pending))
         days(v, s, f)
         alertLine(v, s)
         return v

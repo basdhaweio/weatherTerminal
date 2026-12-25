@@ -44,7 +44,7 @@ object Format {
         kp >= 5 -> "minor storm"; kp >= 4 -> "active"; kp >= 3 -> "unsettled"; else -> "quiet"
     }
 
-    class Moon(val icon: String, val name: String, val illum: Int)
+    class Moon(val icon: String, val name: String, val illum: Int, val waxing: Boolean)
 
     /** Moon phase from the mean synodic month — within a few hours, plenty for a glanceable label. */
     fun moonParts(nowMs: Long): Moon {
@@ -56,7 +56,7 @@ object Format {
         val names = arrayOf("New moon", "Waxing crescent", "First quarter", "Waxing gibbous",
             "Full moon", "Waning gibbous", "Last quarter", "Waning crescent")
         val icons = arrayOf("🌑", "🌒", "🌓", "🌔", "🌕", "🌖", "🌗", "🌘")
-        return Moon(icons[idx], names[idx], illum)
+        return Moon(icons[idx], names[idx], illum, age < synodic / 2)
     }
 
     fun moon(nowMs: Long): String = moonParts(nowMs).let { "${it.icon} ${it.name} · ${it.illum}%" }
