@@ -34,7 +34,7 @@ abstract class BaseWidget : AppWidgetProvider() {
 
     override fun onReceive(ctx: Context, intent: Intent) {
         super.onReceive(ctx, intent)
-        if (intent.action == ACTION_REFRESH) Refresh.now(ctx)
+        if (intent.action == ACTION_REFRESH) Refresh.tapped(ctx)
     }
 
     override fun onDisabled(ctx: Context) {
@@ -98,12 +98,15 @@ object Widgets {
             if (zone != null) timeZone = TimeZone.getTimeZone(zone)
         }.format(Date(ms))
 
-    /** "↻ 3:42 PM", or a note when the data is old or missing. Tapping it refreshes. */
+    /** The refresh button: "↻ 3:42 PM", "↻ Updating…" right after a tap, or a note when the data is old or a refresh failed. */
     private fun footer(ctx: Context, v: RemoteViews, s: Snapshot?, cls: Class<*>) {
+        val now = System.currentTimeMillis()
         val text = when {
+            // a tap shows at once; if nothing has come back after two minutes the label goes back to the time
+            now - Prefs.refreshAskedAt(ctx) < 2 * 60_000L -> ctx.getString(R.string.widget_updating)
             s == null -> ctx.getString(R.string.widget_loading)
-            System.currentTimeMillis() - s.fetchedAt > 2 * 60 * 60 * 1000L ->
-                "↻ ${clock(s.fetchedAt)} · ${ctx.getString(R.string.widget_stale)}"
+            now - Prefs.refreshFailedAt(ctx) < 15 * 60_000L -> "↻ ${clock(s.fetchedAt)} · ${ctx.getString(R.string.widget_failed)}"
+            now - s.fetchedAt > 2 * 60 * 60 * 1000L -> "↻ ${clock(s.fetchedAt)} · ${ctx.getString(R.string.widget_stale)}"
             else -> "↻ ${clock(s.fetchedAt)}"
         }
         v.setTextViewText(R.id.w_updated, text)
@@ -211,7 +214,7 @@ object Widgets {
         v.setTextViewText(R.id.w_cond, "${Format.describe(s.code)} · feels ${Format.temp(s.feelsC, f)}")
 
         val density = ctx.resources.displayMetrics.density
-        val px = (64 * density).toInt()
+        val px = (48 * density).toInt()   // small on purpose: a widget update has to fit through one binder call
 
         // Wind: a compass arrow along it
         v.setImageViewBitmap(R.id.w_wind_img, Icons.wind(px, s.windDir))
@@ -237,7 +240,7 @@ object Widgets {
         val kind = tide?.substringBefore(' ')
         val known = tide != null && (kind == "High" || kind == "Low")
         val clock = if (known) tide!!.substringAfter(' ').substringBefore(" · ") else null
-        v.setImageViewBitmap(R.id.w_tide_img, Icons.tide((320 * density).toInt(), (34 * density).toInt(),
+        v.setImageViewBitmap(R.id.w_tide_img, Icons.tide((256 * density).toInt(), (27 * density).toInt(),
             if (known) kind == "High" else null, clock?.let { hoursUntil(it, s.timeZone, System.currentTimeMillis()) }))
         v.setTextViewText(R.id.w_tide, when {
             known -> "$kind tide ${tide!!.substringAfter(' ')}"

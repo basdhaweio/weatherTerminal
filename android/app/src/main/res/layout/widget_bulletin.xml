@@ -64,6 +64,21 @@
                 android:textColor="@color/w_text"
                 android:textSize="12sp" />
         </LinearLayout>
+
+        <!-- refresh now: a real button, with the time of the data on it -->
+        <TextView
+            android:id="@+id/w_updated"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/widget_btn_bg"
+            android:fontFamily="monospace"
+            android:maxLines="1"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="7dp"
+            android:text="@string/widget_loading"
+            android:textColor="@color/w_bright"
+            android:textSize="11sp" />
     </LinearLayout>
 
     <TextView
@@ -276,7 +291,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="top|start"
             android:layout_marginStart="9dp"
-            android:layout_marginEnd="76dp"
+            android:layout_marginEnd="9dp"
             android:layout_marginTop="3dp"
             android:ellipsize="end"
             android:includeFontPadding="false"
@@ -286,20 +301,6 @@
             android:textSize="11sp"
             android:textStyle="bold" />
 
-        <TextView
-            android:id="@+id/w_updated"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="top|end"
-            android:fontFamily="monospace"
-            android:maxLines="1"
-            android:paddingStart="12dp"
-            android:paddingEnd="9dp"
-            android:paddingTop="4dp"
-            android:paddingBottom="8dp"
-            android:text="@string/widget_loading"
-            android:textColor="@color/w_muted"
-            android:textSize="9sp" />
     </FrameLayout>
 
     <LinearLayout

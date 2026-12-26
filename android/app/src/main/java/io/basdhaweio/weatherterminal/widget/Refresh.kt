@@ -1,11 +1,13 @@
 package io.basdhaweio.weatherterminal.widget
 
 import android.content.Context
+import android.os.Build
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.OutOfQuotaPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.Worker
@@ -20,10 +22,12 @@ class RefreshWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params
     override fun doWork(): Result = try {
         val snapshot = WeatherRepo.fetch(Prefs.place(applicationContext))
         Prefs.saveSnapshotJson(applicationContext, snapshot.toJson())
+        Prefs.markRefreshDone(applicationContext, true)
         Widgets.redrawAll(applicationContext)
         Result.success()
     } catch (_: Exception) {
-        // Keep showing the last good data; the widget marks it as stale by its timestamp
+        // Keep showing the last good data; the button says the refresh failed and how old the data is
+        Prefs.markRefreshDone(applicationContext, false)
         Widgets.redrawAll(applicationContext)
         if (runAttemptCount < 3) Result.retry() else Result.failure()
     }
@@ -50,6 +54,19 @@ object Refresh {
         WorkManager.getInstance(ctx).enqueueUniqueWork(
             ONCE, ExistingWorkPolicy.REPLACE,
             OneTimeWorkRequestBuilder<RefreshWorker>().setConstraints(online).build())
+    }
+
+    /**
+     * The refresh button was tapped: say so on the widgets at once, then fetch without waiting in Android's queue.
+     * Expedited work starts straight away on Android 12 and later (older versions would need a notification for
+     * it, so there it is ordinary work, which a tap usually gets promptly anyway).
+     */
+    fun tapped(ctx: Context) {
+        Prefs.markRefreshAsked(ctx)
+        Widgets.redrawAll(ctx)
+        val request = OneTimeWorkRequestBuilder<RefreshWorker>().setConstraints(online)
+        if (Build.VERSION.SDK_INT >= 31) request.setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+        WorkManager.getInstance(ctx).enqueueUniqueWork(ONCE, ExistingWorkPolicy.REPLACE, request.build())
     }
 
     fun ifStale(ctx: Context) {

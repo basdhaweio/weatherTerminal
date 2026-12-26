@@ -7,8 +7,10 @@
     <string name="widget_forecast_desc">Current conditions with the next five days.</string>
     <string name="widget_bulletin_name">Environmental bulletin</string>
     <string name="widget_bulletin_desc">Now, drawn pictures for wind, rain, aurora and the moon, the tide as a curve, and the coming days.</string>
-    <string name="widget_loading">Loading… tap to retry</string>
-    <string name="widget_stale">offline</string>
+    <string name="widget_loading">↻ Tap to load</string>
+    <string name="widget_updating">↻ Updating…</string>
+    <string name="widget_failed">no connection</string>
+    <string name="widget_stale">old</string>
     <string name="widget_no_data">—</string>
     <string name="widget_no_tide">No tide station nearby</string>
     <string name="widget_tide_pending">Open the app once to pick the tide station</string>

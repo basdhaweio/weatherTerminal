@@ -63,4 +63,13 @@ object Prefs {
     fun saveSnapshotJson(ctx: Context, json: String) {
         sp(ctx).edit().putString(K_SNAPSHOT, json).apply()
     }
+
+    // The refresh button: when it was last tapped (so the widget can say "Updating…" at once), and when a
+    // refresh last failed (so it can say why the time on it is old). Both are cleared by a refresh that works.
+    fun refreshAskedAt(ctx: Context): Long = sp(ctx).getLong("refresh_asked", 0L)
+    fun refreshFailedAt(ctx: Context): Long = sp(ctx).getLong("refresh_failed", 0L)
+    fun markRefreshAsked(ctx: Context) { sp(ctx).edit().putLong("refresh_asked", System.currentTimeMillis()).commit() }
+    fun markRefreshDone(ctx: Context, ok: Boolean) {
+        sp(ctx).edit().putLong("refresh_asked", 0L).putLong("refresh_failed", if (ok) 0L else System.currentTimeMillis()).commit()
+    }
 }

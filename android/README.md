@@ -23,7 +23,7 @@ APK's assets (`syncWebAssets` task) as an offline fallback.
 
   Widgets follow the location and °F/°C choice made in the dashboard (open
   the app once after installing). They refresh every 30 minutes through
-  WorkManager when the phone is online; tap the "↻ time" label to refresh
+  WorkManager when the phone is online; tap the "↻ time" button on a widget to refresh
   now. Data comes straight from Open-Meteo, NWS, NOAA SWPC and NOAA CO-OPS —
   no keys, no server of ours.
 - Loads the dashboard; falls back to the bundled copy (served over
