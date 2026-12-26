@@ -257,52 +257,62 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- the tide: a wide picture of the curve with a dot for now, the next tide written over its top edge -->
-    <FrameLayout
+    <!-- the tide: a wide picture of the curve with a dot for now, the next tide written over its top edge;
+         the refresh button stands beside the picture, not on it -->
+    <LinearLayout
         android:id="@+id/w_row_tide"
         android:layout_width="match_parent"
         android:layout_height="34dp"
-        android:layout_marginTop="6dp">
+        android:layout_marginTop="6dp"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-        <ImageView
-            android:id="@+id/w_tide_img"
-            android:layout_width="match_parent"
+        <FrameLayout
+            android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:contentDescription="Tide"
-            android:scaleType="fitXY" />
+            android:layout_weight="1">
 
-        <TextView
-            android:id="@+id/w_tide"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="top|start"
-            android:layout_marginStart="9dp"
-            android:layout_marginEnd="92dp"
-            android:layout_marginTop="3dp"
-            android:ellipsize="end"
-            android:includeFontPadding="false"
-            android:maxLines="1"
-            android:text="—"
-            android:textColor="@color/w_bright"
-            android:textSize="11sp"
-            android:textStyle="bold" />
+            <ImageView
+                android:id="@+id/w_tide_img"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="Tide"
+                android:scaleType="fitXY" />
+
+            <TextView
+                android:id="@+id/w_tide"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|start"
+                android:layout_marginHorizontal="9dp"
+                android:layout_marginTop="3dp"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text="—"
+                android:textColor="@color/w_bright"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </FrameLayout>
 
         <!-- refresh now: a real button, with the time of the data on it -->
         <TextView
             android:id="@+id/w_updated"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="end|center_vertical"
-            android:layout_marginEnd="5dp"
+            android:layout_marginStart="6dp"
             android:background="@drawable/widget_btn_bg"
+            android:ellipsize="end"
             android:fontFamily="monospace"
             android:maxLines="1"
+            android:maxWidth="150dp"
             android:paddingHorizontal="8dp"
             android:paddingVertical="5dp"
             android:text="@string/widget_loading"
             android:textColor="@color/w_bright"
             android:textSize="10sp" />
-    </FrameLayout>
+    </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
