@@ -96,9 +96,9 @@
         android:background="@drawable/widget_btn_bg"
         android:fontFamily="monospace"
         android:maxLines="1"
-        android:paddingHorizontal="10dp"
+        android:paddingHorizontal="8dp"
         android:paddingVertical="5dp"
         android:text="@string/widget_loading"
         android:textColor="@color/w_bright"
-        android:textSize="11sp" />
+        android:textSize="10sp" />
 </LinearLayout>
